@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ratherbee</string>
+    <string name="search_hint">Search city, address, or lat,lng</string>
+    <string name="setup_permissions">Setup &amp; Permissions</string>
+</resources>

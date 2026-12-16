@@ -1,0 +1,27 @@
+Ratherbee Play Store listing
+
+
+App title (limit 30)
+Ratherbee Mock GPS Location
+Characters: 27
+
+Short description (limit 80)
+Set a mock GPS location on the map. Built for app testing and privacy.
+Characters: 71
+
+Full description (limit 4000)
+Ratherbee is a lightweight mock GPS location utility for Android. It lets you choose any spot or route on a map and have your device report those coordinates during app testing or when you want location privacy.
+
+What you can do
+
+Drag the pin. Pan anywhere on the map to pick the location you want to mock, or search for an address or coordinates to jump straight there.
+
+Start mock location. Tap Start Mock and Ratherbee feeds your chosen coordinates to the device via a persistent foreground service. Tap Stop at any time to return to your real GPS.
+
+Save locations. Keep your frequently used spots in a saved list and jump back to them with one tap.
+
+Routes and joystick. Build multi-waypoint routes with adjustable speed, loop, and GPS drift, or use the optional floating pad for live adjustments.
+
+Before mock locations work, Android requires enabling Developer Options and selecting Ratherbee as the mock location app. Some apps can detect when a location is mocked and may ignore it.
+
+Ratherbee stores your saved places locally on your device only. No account, no ads, and no tracking.

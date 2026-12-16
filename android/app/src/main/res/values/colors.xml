@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#171717</color>
+    <color name="bg_canvas">#111111</color>
+    <color name="bg_surface">#171717</color>
+    <color name="bg_surface_elevated">#262626</color>
+    <color name="emerald_primary">#FACC15</color>
+    <color name="emerald_light">#FDE047</color>
+    <color name="red_stop">#EF4444</color>
+    <color name="text_primary">#F4F4F4</color>
+    <color name="text_secondary">#A1A1AA</color>
+</resources>
