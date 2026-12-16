@@ -32,24 +32,28 @@ class PhotonGeocoder : GeocoderBackend {
             readTimeout = 5000
             setRequestProperty("User-Agent", "Ratherbee/1.0")
         }
-        if (conn.responseCode != 200) return@withContext emptyList()
+        try {
+            if (conn.responseCode != 200) return@withContext emptyList()
 
-        val body = conn.inputStream.bufferedReader().use { it.readText() }
-        val features = JSONObject(body).optJSONArray("features") ?: return@withContext emptyList()
-        buildList {
-            for (i in 0 until features.length()) {
-                val feat = features.getJSONObject(i)
-                val coords = feat.getJSONObject("geometry").getJSONArray("coordinates")
-                val lng = coords.getDouble(0)
-                val lat = coords.getDouble(1)
-                val props = feat.optJSONObject("properties")
-                val name = listOfNotNull(
-                    props?.optString("name")?.takeIf { it.isNotBlank() },
-                    props?.optString("city")?.takeIf { it.isNotBlank() },
-                    props?.optString("country")?.takeIf { it.isNotBlank() }
-                ).distinct().joinToString(", ").ifBlank { "$lat, $lng" }
-                add(SearchResult(name, LatLngPoint(lat, lng)))
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val features = JSONObject(body).optJSONArray("features") ?: return@withContext emptyList()
+            buildList {
+                for (i in 0 until features.length()) {
+                    val feat = features.getJSONObject(i)
+                    val coords = feat.getJSONObject("geometry").getJSONArray("coordinates")
+                    val lng = coords.getDouble(0)
+                    val lat = coords.getDouble(1)
+                    val props = feat.optJSONObject("properties")
+                    val name = listOfNotNull(
+                        props?.optString("name")?.takeIf { it.isNotBlank() },
+                        props?.optString("city")?.takeIf { it.isNotBlank() },
+                        props?.optString("country")?.takeIf { it.isNotBlank() }
+                    ).distinct().joinToString(", ").ifBlank { "$lat, $lng" }
+                    add(SearchResult(name, LatLngPoint(lat, lng)))
+                }
             }
+        } finally {
+            conn.disconnect()
         }
     }
 }

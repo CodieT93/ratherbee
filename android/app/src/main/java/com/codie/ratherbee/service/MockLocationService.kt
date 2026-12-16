@@ -18,10 +18,7 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import com.codie.ratherbee.MainActivity
 import com.codie.ratherbee.R
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import com.codie.ratherbee.map.LatLngPoint
 import kotlin.random.Random
 
 class MockLocationService : Service() {
@@ -31,6 +28,7 @@ class MockLocationService : Service() {
         const val ACTION_START_ROUTE = "com.codie.ratherbee.ACTION_START_ROUTE"
         const val ACTION_NUDGE = "com.codie.ratherbee.ACTION_NUDGE"
         const val ACTION_STOP = "com.codie.ratherbee.ACTION_STOP"
+        const val ACTION_STATE_CHANGED = "com.codie.ratherbee.ACTION_STATE_CHANGED"
 
         const val EXTRA_LAT = "lat"
         const val EXTRA_LNG = "lng"
@@ -42,8 +40,19 @@ class MockLocationService : Service() {
         const val EXTRA_DLAT = "dlat"
         const val EXTRA_DLNG = "dlng"
 
+        const val EXTRA_RUNNING = "running"
+        const val EXTRA_ERROR = "error"
+
         private const val CHANNEL_ID = "location_mock_channel"
         private const val NOTIF_ID = 2484
+
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+
+        @Volatile
+        var activePoint: LatLngPoint? = null
+            private set
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -54,21 +63,26 @@ class MockLocationService : Service() {
     private var currentBearing = 0f
     private var currentSpeed = 0f
 
-    private var routeLats = doubleArrayOf()
-    private var routeLngs = doubleArrayOf()
-    private var routeIdx = 0
-    private var routeSpeedMps = 1.4f
-    private var routeLoop = true
+    private var routeStepper: RouteStepper? = null
     private var driftEnabled = true
     private var running = false
+    private var tickCount = 0
 
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
-            if (routeLats.size >= 2) {
-                advanceAlongRoute()
+            routeStepper?.let { stepper ->
+                val pt = stepper.step()
+                currentLat = pt.lat
+                currentLng = pt.lng
+                currentBearing = stepper.bearing
+                currentSpeed = stepper.speed
             }
             pushMockLocation(currentLat, currentLng, currentSpeed, currentBearing)
+            tickCount++
+            if (routeStepper != null && tickCount % 3 == 0) {
+                updateNotification()
+            }
             handler.postDelayed(this, 1000L)
         }
     }
@@ -76,113 +90,119 @@ class MockLocationService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
+        if (intent == null) {
+            stopMocking()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        when (intent.action) {
             ACTION_STOP -> {
                 stopMocking()
                 stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_NUDGE -> {
-                routeLats = doubleArrayOf()
-                routeLngs = doubleArrayOf()
+                routeStepper = null
+                if (!running) {
+                    val fallback = loadSavedPin()
+                    if (fallback == null) {
+                        broadcastState(running = false, error = "Tap Start Mock on the map first")
+                        stopSelf()
+                        return START_NOT_STICKY
+                    }
+                    currentLat = fallback.lat
+                    currentLng = fallback.lng
+                }
                 currentSpeed = 1.4f
-                currentLat += intent.getDoubleExtra(EXTRA_DLAT, 0.0)
-                currentLng += intent.getDoubleExtra(EXTRA_DLNG, 0.0)
+                currentLat = (currentLat + intent.getDoubleExtra(EXTRA_DLAT, 0.0)).coerceIn(-90.0, 90.0)
+                currentLng = wrapLng(currentLng + intent.getDoubleExtra(EXTRA_DLNG, 0.0))
                 if (!running) {
                     startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
-                    startMocking()
+                    if (!startMocking()) return START_NOT_STICKY
                 } else {
                     pushMockLocation(currentLat, currentLng, currentSpeed, currentBearing)
+                    updateNotification()
+                    broadcastState(running = true)
                 }
                 return START_STICKY
             }
             ACTION_START_ROUTE -> {
-                routeLats = intent.getDoubleArrayExtra(EXTRA_LATS) ?: doubleArrayOf()
-                routeLngs = intent.getDoubleArrayExtra(EXTRA_LNGS) ?: doubleArrayOf()
-                routeSpeedMps = intent.getFloatExtra(EXTRA_SPEED_MPS, 1.4f)
-                routeLoop = intent.getBooleanExtra(EXTRA_LOOP, true)
-                driftEnabled = intent.getBooleanExtra(EXTRA_DRIFT, true)
-                routeIdx = 0
-                if (routeLats.isNotEmpty() && routeLngs.isNotEmpty()) {
-                    currentLat = routeLats[0]
-                    currentLng = routeLngs[0]
-                    currentSpeed = routeSpeedMps
+                val lats = intent.getDoubleArrayExtra(EXTRA_LATS) ?: doubleArrayOf()
+                val lngs = intent.getDoubleArrayExtra(EXTRA_LNGS) ?: doubleArrayOf()
+                val points = lats.indices.takeWhile { it < lngs.size }.map { LatLngPoint(lats[it], lngs[it]) }
+                if (points.size < 2) {
+                    broadcastState(running = false, error = "Route requires at least 2 waypoints")
+                    stopSelf()
+                    return START_NOT_STICKY
                 }
+                val speed = intent.getFloatExtra(EXTRA_SPEED_MPS, 1.4f)
+                val loop = intent.getBooleanExtra(EXTRA_LOOP, true)
+                driftEnabled = intent.getBooleanExtra(EXTRA_DRIFT, true)
+                routeStepper = RouteStepper(points, speed, loop)
+                currentLat = points[0].lat
+                currentLng = points[0].lng
+                currentSpeed = speed
+                tickCount = 0
                 startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
-                startMocking()
-                return START_STICKY
+                if (!startMocking()) return START_NOT_STICKY
+                return START_REDELIVER_INTENT
+            }
+            ACTION_START -> {
+                routeStepper = null
+                currentSpeed = 0f
+                currentLat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
+                currentLng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
+                driftEnabled = intent.getBooleanExtra(EXTRA_DRIFT, true)
+                tickCount = 0
+                startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
+                if (!startMocking()) return START_NOT_STICKY
+                return START_REDELIVER_INTENT
             }
             else -> {
-                routeLats = doubleArrayOf()
-                routeLngs = doubleArrayOf()
-                currentSpeed = 0f
-                currentLat = intent?.getDoubleExtra(EXTRA_LAT, 0.0) ?: 0.0
-                currentLng = intent?.getDoubleExtra(EXTRA_LNG, 0.0) ?: 0.0
-                driftEnabled = intent?.getBooleanExtra(EXTRA_DRIFT, true) ?: true
-                startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
-                startMocking()
-                return START_STICKY
+                stopMocking()
+                stopSelf()
+                return START_NOT_STICKY
             }
         }
     }
 
-    private fun advanceAlongRoute() {
-        val nextIdx = routeIdx + 1
-        if (nextIdx >= routeLats.size) {
-            if (routeLoop) {
-                routeIdx = 0
-                currentLat = routeLats[0]
-                currentLng = routeLngs[0]
-            } else {
-                currentSpeed = 0f
-                return
-            }
-        }
-        val targetIdx = (routeIdx + 1).coerceAtMost(routeLats.lastIndex)
-        val tLat = routeLats[targetIdx]
-        val tLng = routeLngs[targetIdx]
-        val dist = haversineMeters(currentLat, currentLng, tLat, tLng)
-        currentBearing = bearingDegrees(currentLat, currentLng, tLat, tLng)
-
-        if (dist <= routeSpeedMps) {
-            currentLat = tLat
-            currentLng = tLng
-            routeIdx = targetIdx
-            if (routeIdx >= routeLats.lastIndex && routeLoop) {
-                routeIdx = 0
-            }
-        } else {
-            val frac = routeSpeedMps / dist
-            currentLat += (tLat - currentLat) * frac
-            currentLng += (tLng - currentLng) * frac
-        }
-        currentSpeed = routeSpeedMps
-    }
-
-    private fun startMocking() {
+    private fun startMocking(): Boolean {
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        ensureTestProvider(LocationManager.GPS_PROVIDER)
+        if (!ensureTestProvider(LocationManager.GPS_PROVIDER)) {
+            stopMocking(error = "Select Ratherbee as Mock Location App in Developer Options")
+            stopSelf()
+            return false
+        }
         running = true
+        isRunning = true
+        activePoint = LatLngPoint(currentLat, currentLng)
         handler.removeCallbacks(tick)
         handler.post(tick)
+        broadcastState(running = true)
+        return true
     }
 
-    private fun stopMocking() {
+    private fun stopMocking(error: String? = null) {
         running = false
+        isRunning = false
+        activePoint = null
         handler.removeCallbacks(tick)
         try {
             locationManager?.removeTestProvider(LocationManager.GPS_PROVIDER)
         } catch (_: Throwable) {
         }
+        broadcastState(running = false, error = error)
     }
 
-    private fun ensureTestProvider(provider: String) {
-        val lm = locationManager ?: return
+    @android.annotation.SuppressLint("WrongConstant")
+    private fun ensureTestProvider(provider: String): Boolean {
+        val lm = locationManager ?: return false
         try {
             lm.removeTestProvider(provider)
         } catch (_: Throwable) {
         }
-        try {
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 lm.addTestProvider(
                     provider,
@@ -200,12 +220,15 @@ class MockLocationService : Service() {
                 )
             }
             lm.setTestProviderEnabled(provider, true)
+            true
         } catch (_: SecurityException) {
+            false
         }
     }
 
     private fun pushMockLocation(lat: Double, lng: Double, speed: Float, bearing: Float) {
         val lm = locationManager ?: return
+        activePoint = LatLngPoint(lat, lng)
         val jitterLat = if (driftEnabled) Random.nextDouble(-0.000012, 0.000012) else 0.0
         val jitterLng = if (driftEnabled) Random.nextDouble(-0.000012, 0.000012) else 0.0
         try {
@@ -220,27 +243,42 @@ class MockLocationService : Service() {
                 elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
             }
             lm.setTestProviderLocation(LocationManager.GPS_PROVIDER, loc)
+        } catch (_: SecurityException) {
+            stopMocking(error = "Mock location permission was revoked")
+            stopSelf()
         } catch (_: Throwable) {
         }
     }
 
-    private fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6371000.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2) * sin(dLat / 2) +
-            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-            sin(dLon / 2) * sin(dLon / 2)
-        return 2 * r * atan2(sqrt(a), sqrt(1 - a))
+    private fun loadSavedPin(): LatLngPoint? {
+        val prefs = getSharedPreferences("ratherbee_prefs", MODE_PRIVATE)
+        if (!prefs.getBoolean("has_last", false)) return null
+        val lat = prefs.getString("last_lat", null)?.toDoubleOrNull() ?: return null
+        val lng = prefs.getString("last_lng", null)?.toDoubleOrNull() ?: return null
+        return LatLngPoint(lat, lng)
     }
 
-    private fun bearingDegrees(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
-        val phi1 = Math.toRadians(lat1)
-        val phi2 = Math.toRadians(lat2)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val y = sin(dLon) * cos(phi2)
-        val x = cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(dLon)
-        return ((Math.toDegrees(atan2(y, x)) + 360.0) % 360.0).toFloat()
+    private fun wrapLng(lng: Double): Double {
+        var wrapped = lng
+        while (wrapped > 180.0) wrapped -= 360.0
+        while (wrapped < -180.0) wrapped += 360.0
+        return wrapped
+    }
+
+    private fun broadcastState(running: Boolean, error: String? = null) {
+        val intent = Intent(ACTION_STATE_CHANGED).apply {
+            setPackage(packageName)
+            putExtra(EXTRA_RUNNING, running)
+            putExtra(EXTRA_LAT, currentLat)
+            putExtra(EXTRA_LNG, currentLng)
+            if (error != null) putExtra(EXTRA_ERROR, error)
+        }
+        sendBroadcast(intent)
+    }
+
+    private fun updateNotification() {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIF_ID, buildNotification(currentLat, currentLng))
     }
 
     private fun buildNotification(lat: Double, lng: Double): Notification {
@@ -260,10 +298,16 @@ class MockLocationService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val statusLine = if (routeStepper?.finished == true) {
+            "Route finished — %.5f, %.5f".format(lat, lng)
+        } else {
+            "%.5f, %.5f".format(lat, lng)
+        }
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_crosshair)
             .setContentTitle("Ratherbee Active")
-            .setContentText("%.5f, %.5f".format(lat, lng))
+            .setContentText(statusLine)
             .setContentIntent(openIntent)
             .addAction(0, "Stop", stopIntent)
             .setOngoing(true)

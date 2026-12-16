@@ -15,38 +15,61 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object UpdateChecker {
-    fun checkAndPrompt(activity: Activity) {
+    fun checkBeforeLaunch(
+        activity: Activity,
+        onStatus: (String) -> Unit,
+        onProceed: () -> Unit
+    ) {
         Thread {
+            var conn: HttpURLConnection? = null
             try {
                 @Suppress("DEPRECATION")
                 val localCode = activity.packageManager.getPackageInfo(activity.packageName, 0).versionCode
-                val conn = (URL(BuildConfig.UPDATE_FEED_URL).openConnection() as HttpURLConnection).apply {
+                conn = (URL(BuildConfig.UPDATE_FEED_URL).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 2500
                     readTimeout = 2500
                     useCaches = false
                 }
-                if (conn.responseCode != 200) return@Thread
+                if (conn.responseCode != 200) {
+                    activity.runOnUiThread { onProceed() }
+                    return@Thread
+                }
                 val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
                 val remoteCode = json.optInt("versionCode", 0)
                 val remoteName = json.optString("versionName", "")
                 val apkUrl = json.optString("url", "")
-                if (remoteCode <= localCode || apkUrl.isEmpty()) return@Thread
+                if (remoteCode <= localCode || apkUrl.isEmpty()) {
+                    activity.runOnUiThread { onProceed() }
+                    return@Thread
+                }
 
                 activity.runOnUiThread {
                     if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    onStatus("Update available (v$remoteName)")
                     AlertDialog.Builder(activity)
                         .setTitle("Update available (v$remoteName)")
                         .setMessage("Download and install now?")
-                        .setPositiveButton("Update") { _, _ -> downloadAndInstall(activity, apkUrl) }
-                        .setNegativeButton("Later", null)
+                        .setPositiveButton("Update") { _, _ ->
+                            downloadAndInstall(activity, apkUrl, onStatus, onProceed)
+                        }
+                        .setNegativeButton("Later") { _, _ -> onProceed() }
+                        .setOnCancelListener { onProceed() }
                         .show()
                 }
             } catch (_: Throwable) {
+                activity.runOnUiThread { onProceed() }
+            } finally {
+                conn?.disconnect()
             }
         }.apply { isDaemon = true }.start()
     }
 
-    private fun downloadAndInstall(activity: Activity, apkUrl: String) {
+    private fun downloadAndInstall(
+        activity: Activity,
+        apkUrl: String,
+        onStatus: (String) -> Unit,
+        onProceed: () -> Unit
+    ) {
         if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
             runCatching {
                 activity.startActivity(
@@ -55,14 +78,16 @@ object UpdateChecker {
                         Uri.parse("package:${activity.packageName}")
                     )
                 )
-                Toast.makeText(activity, "Allow installs, then tap Update again", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, "Allow installs, then reopen to update", Toast.LENGTH_LONG).show()
+                onProceed()
                 return
             }
         }
-        Toast.makeText(activity, "Downloading update...", Toast.LENGTH_SHORT).show()
+        onStatus("Downloading update...")
         Thread {
+            var conn: HttpURLConnection? = null
             try {
-                val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 5000
                     readTimeout = 30000
                 }
@@ -74,11 +99,17 @@ object UpdateChecker {
                     setDataAndType(uri, "application/vnd.android.package-archive")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                activity.runOnUiThread { activity.startActivity(install) }
+                activity.runOnUiThread {
+                    activity.startActivity(install)
+                    onProceed()
+                }
             } catch (t: Throwable) {
                 activity.runOnUiThread {
                     Toast.makeText(activity, "Update failed: ${t.message}", Toast.LENGTH_LONG).show()
+                    onProceed()
                 }
+            } finally {
+                conn?.disconnect()
             }
         }.apply { isDaemon = true }.start()
     }

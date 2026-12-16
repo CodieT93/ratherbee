@@ -3,7 +3,13 @@ package com.codie.ratherbee.updater
 import android.app.Activity
 
 object UpdateChecker {
-    fun checkAndPrompt(activity: Activity) {
+    fun checkBeforeLaunch(
+        activity: Activity,
+        onStatus: (String) -> Unit,
+        onProceed: () -> Unit
+    ) {
         // Play Store flavor: updates are delivered by Google Play.
+        onStatus("Starting Ratherbee...")
+        onProceed()
     }
 }

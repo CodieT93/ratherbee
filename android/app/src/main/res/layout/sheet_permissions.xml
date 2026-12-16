@@ -39,7 +39,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="start|center_vertical"
-        android:text="2. Select Location Mock as Mock Location App"
+        android:text="2. Select Ratherbee as Mock Location App"
         android:textColor="@color/text_primary" />
 
     <com.google.android.material.button.MaterialButton

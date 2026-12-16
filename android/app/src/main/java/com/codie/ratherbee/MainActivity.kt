@@ -1,6 +1,9 @@
 package com.codie.ratherbee
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
@@ -19,7 +22,6 @@ import com.codie.ratherbee.ui.BookmarksSheet
 import com.codie.ratherbee.ui.JoystickOverlay
 import com.codie.ratherbee.ui.PermissionsSheet
 import com.codie.ratherbee.ui.RouteSheet
-import com.codie.ratherbee.updater.UpdateChecker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +40,30 @@ class MainActivity : AppCompatActivity() {
     private lateinit var joystickOverlay: JoystickOverlay
     private var pendingGpxExport: String = ""
     private val prefs by lazy { getSharedPreferences("ratherbee_prefs", MODE_PRIVATE) }
+
+    private val serviceStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != MockLocationService.ACTION_STATE_CHANGED) return
+            val running = intent.getBooleanExtra(MockLocationService.EXTRA_RUNNING, false)
+            val error = intent.getStringExtra(MockLocationService.EXTRA_ERROR)
+            if (error != null) {
+                Toast.makeText(this@MainActivity, error, Toast.LENGTH_LONG).show()
+                if (error.contains("Mock Location", ignoreCase = true) || error.contains("permission", ignoreCase = true)) {
+                    permissionsSheet.show()
+                }
+            }
+            if (!running) {
+                mapBackend.setActivePin(null)
+                binding.statusText.text = error ?: "Stopped"
+            } else {
+                val lat = intent.getDoubleExtra(MockLocationService.EXTRA_LAT, 0.0)
+                val lng = intent.getDoubleExtra(MockLocationService.EXTRA_LNG, 0.0)
+                val pt = LatLngPoint(lat, lng)
+                dropAndRememberPin(pt)
+                binding.statusText.text = "Mocking: %.5f, %.5f".format(lat, lng)
+            }
+        }
+    }
 
     private val importGpxLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -83,6 +109,7 @@ class MainActivity : AppCompatActivity() {
                 mapBackend.setRouteOverlay(pts)
             },
             onStartRoute = { points, speedMps, loop, drift ->
+                if (!ensureMockReady()) return@RouteSheet
                 val intent = Intent(this, MockLocationService::class.java).apply {
                     action = MockLocationService.ACTION_START_ROUTE
                     putExtra(MockLocationService.EXTRA_LATS, points.map { it.lat }.toDoubleArray())
@@ -103,19 +130,17 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        val startPoint = loadLastPin() ?: LatLngPoint(-31.9505, 115.8605)
+        val startPoint = MockLocationService.activePoint ?: loadLastPin() ?: LatLngPoint(-31.9505, 115.8605)
         mapBackend.attach(
             container = binding.mapContainer,
             savedInstanceState = savedInstanceState,
             initialCenter = startPoint
         ) {
-            if (prefs.getBoolean("has_last", false)) {
-                mapBackend.setActivePin(startPoint)
-            }
-            binding.statusText.text = "Ready — pan map and tap Start Mock"
+            syncServiceStateToUi(startPoint)
         }
 
         binding.btnStart.setOnClickListener {
+            if (!ensureMockReady()) return@setOnClickListener
             val center = mapBackend.currentCenter() ?: return@setOnClickListener
             val intent = Intent(this, MockLocationService::class.java).apply {
                 action = MockLocationService.ACTION_START
@@ -129,17 +154,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnStop.setOnClickListener {
-            startService(Intent(this, MockLocationService::class.java).apply {
-                action = MockLocationService.ACTION_STOP
-            })
+            stopService(Intent(this, MockLocationService::class.java))
             mapBackend.setActivePin(null)
+            mapBackend.setRouteOverlay(emptyList())
             binding.statusText.text = "Stopped"
         }
 
         binding.btnPermissions.setOnClickListener { permissionsSheet.show() }
         binding.btnBookmarks.setOnClickListener { bookmarksSheet.show() }
         binding.btnRoute.setOnClickListener { routeSheet.show() }
-        binding.btnJoystick.setOnClickListener { joystickOverlay.toggle() }
+        binding.btnJoystick.setOnClickListener {
+            joystickOverlay.toggle { ensureMockReady() }
+        }
 
         binding.btnSearch.setOnClickListener { runSearch() }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
@@ -148,16 +174,39 @@ class MainActivity : AppCompatActivity() {
                 true
             } else false
         }
+    }
 
-        UpdateChecker.checkAndPrompt(this)
+    private fun ensureMockReady(): Boolean {
+        if (permissionsSheet.hasRequiredMockPermissions()) return true
+        Toast.makeText(this, "Complete location & mock app setup first", Toast.LENGTH_SHORT).show()
+        permissionsSheet.show()
+        return false
+    }
+
+    private fun syncServiceStateToUi(fallbackPoint: LatLngPoint? = null) {
+        val active = MockLocationService.activePoint
+        if (MockLocationService.isRunning && active != null) {
+            mapBackend.setActivePin(active)
+            binding.statusText.text = "Mocking: %.5f, %.5f".format(active.lat, active.lng)
+        } else if (fallbackPoint != null && prefs.getBoolean("has_last", false)) {
+            mapBackend.setActivePin(fallbackPoint)
+            binding.statusText.text = "Ready — pan map and tap Start Mock"
+        } else {
+            mapBackend.setActivePin(null)
+            binding.statusText.text = "Ready — pan map and tap Start Mock"
+        }
     }
 
     private fun runSearch() {
         val query = binding.searchInput.text?.toString().orEmpty()
         if (query.isBlank()) return
         scope.launch {
-            val results = runCatching { geocoder.search(query) }.getOrDefault(emptyList())
-            val first = results.firstOrNull()
+            val result = runCatching { geocoder.search(query) }
+            if (result.isFailure) {
+                Toast.makeText(this@MainActivity, "Search failed — check connection", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val first = result.getOrNull()?.firstOrNull()
             if (first != null) {
                 mapBackend.moveTo(first.point)
                 dropAndRememberPin(first.point)
@@ -186,14 +235,30 @@ class MainActivity : AppCompatActivity() {
         return LatLngPoint(lat, lng)
     }
 
-    override fun onStart() { super.onStart(); mapBackend.onStart() }
+    override fun onStart() {
+        super.onStart()
+        mapBackend.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            serviceStateReceiver,
+            IntentFilter(MockLocationService.ACTION_STATE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         mapBackend.onResume()
         permissionsSheet.refresh()
+        syncServiceStateToUi()
     }
+
     override fun onPause() { mapBackend.onPause(); super.onPause() }
-    override fun onStop() { mapBackend.onStop(); super.onStop() }
+    override fun onStop() {
+        runCatching { unregisterReceiver(serviceStateReceiver) }
+        mapBackend.onStop()
+        super.onStop()
+    }
     override fun onLowMemory() { super.onLowMemory(); mapBackend.onLowMemory() }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -201,7 +266,6 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onDestroy() {
         scope.cancel()
-        joystickOverlay.hide()
         mapBackend.onDestroy()
         super.onDestroy()
     }

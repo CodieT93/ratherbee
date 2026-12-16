@@ -5,8 +5,17 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val appVersionCode = (project.findProperty("APP_VERSION_CODE") as String?)?.toIntOrNull() ?: 10003
-val appVersionName = (project.findProperty("APP_VERSION_NAME") as String?) ?: "1.0.3"
+val rootVersionFile = rootProject.file("../VERSION")
+val defaultVersionName = if (rootVersionFile.exists()) rootVersionFile.readText().trim().ifBlank { "1.0.14" } else "1.0.14"
+val defaultVersionCode = defaultVersionName.split(".").let { parts ->
+    val major = parts.getOrNull(0)?.toIntOrNull() ?: 1
+    val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
+    val patch = parts.getOrNull(2)?.toIntOrNull() ?: 0
+    major * 10000 + minor * 100 + patch
+}
+
+val appVersionCode = (project.findProperty("APP_VERSION_CODE") as String?)?.toIntOrNull() ?: defaultVersionCode
+val appVersionName = (project.findProperty("APP_VERSION_NAME") as String?) ?: defaultVersionName
 
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
@@ -86,4 +95,5 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.maplibre.gl:android-sdk:11.5.2")
+    testImplementation("junit:junit:4.13.2")
 }

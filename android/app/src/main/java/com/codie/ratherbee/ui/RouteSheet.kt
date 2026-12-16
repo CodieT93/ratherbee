@@ -68,12 +68,7 @@ class RouteSheet(
     }
 
     fun loadGpxXml(xml: String) {
-        val regex = Regex("""lat=["']([-0-9.]+)["']\s+lon=["']([-0-9.]+)["']""")
-        val parsed = regex.findAll(xml).mapNotNull { m ->
-            val lat = m.groupValues[1].toDoubleOrNull()
-            val lng = m.groupValues[2].toDoubleOrNull()
-            if (lat != null && lng != null) LatLngPoint(lat, lng) else null
-        }.toList()
+        val parsed = com.codie.ratherbee.data.GpxParser.parse(xml)
         if (parsed.isEmpty()) {
             Toast.makeText(context, "No waypoints found in GPX", Toast.LENGTH_SHORT).show()
             return

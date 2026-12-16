@@ -56,13 +56,34 @@ class PermissionsSheet(private val context: Context) {
         }
         binding.stepNotifications.setOnClickListener {
             if (Build.VERSION.SDK_INT >= 33 && context is android.app.Activity) {
-                ActivityCompat.requestPermissions(
-                    context,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    98
-                )
+                val granted = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) {
+                    ActivityCompat.requestPermissions(
+                        context,
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        98
+                    )
+                }
+            } else {
+                openNotificationSettings()
             }
         }
+    }
+
+    fun hasRequiredMockPermissions(): Boolean {
+        val locGranted = ContextCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        return locGranted && isMockLocationEnabled()
+    }
+
+    private fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        runCatching { context.startActivity(intent) }
     }
 
     fun show() {
@@ -80,10 +101,7 @@ class PermissionsSheet(private val context: Context) {
                 0
             ) == 1
         }.getOrDefault(false)
-        val devResolve = context.packageManager
-            .queryIntentActivities(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), 0)
-            .isNotEmpty()
-        val devEnabled = mockEnabled || devSettingOn || devResolve
+        val devEnabled = mockEnabled || devSettingOn
 
         val locGranted = ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
