@@ -70,6 +70,16 @@ class PermissionsSheet(private val context: Context) {
                 openNotificationSettings()
             }
         }
+        binding.btnPrivacy.setOnClickListener {
+            runCatching {
+                context.startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://codiet93.github.io/ratherbee-privacy/")
+                    )
+                )
+            }
+        }
     }
 
     fun hasRequiredMockPermissions(): Boolean {

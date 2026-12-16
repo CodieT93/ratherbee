@@ -145,8 +145,13 @@ class JoystickOverlay(private val context: Context) {
         grid.addView(padBtn("S", "#FACC15") { nudge(-stepDeg, 0.0) }, cellParams(2, 1))
         grid.addView(Space(appCtx), cellParams(2, 2))
 
-        wm.addView(grid, params)
-        activeView = grid
+        try {
+            wm.addView(grid, params)
+            activeView = grid
+        } catch (_: Exception) {
+            // Overlay permission revoked between the check and the add
+            Toast.makeText(appCtx, "Couldn't show the joystick. Re-allow 'Display over other apps'.", Toast.LENGTH_LONG).show()
+        }
     }
 
     fun hide() {
@@ -165,6 +170,11 @@ class JoystickOverlay(private val context: Context) {
             putExtra(MockLocationService.EXTRA_DLAT, dLat)
             putExtra(MockLocationService.EXTRA_DLNG, dLng)
         }
-        ContextCompat.startForegroundService(appCtx, intent)
+        try {
+            ContextCompat.startForegroundService(appCtx, intent)
+        } catch (_: Exception) {
+            // Android 12+ can refuse background starts when the service isn't already running
+            Toast.makeText(appCtx, "Mock service couldn't start. Open Ratherbee and tap Start Mock first.", Toast.LENGTH_LONG).show()
+        }
     }
 }

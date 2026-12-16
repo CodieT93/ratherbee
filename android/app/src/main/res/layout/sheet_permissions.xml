@@ -71,4 +71,14 @@
         android:gravity="start|center_vertical"
         android:text="5. Allow Notifications"
         android:textColor="@color/text_primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPrivacy"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="start|center_vertical"
+        android:text="Privacy Policy"
+        android:textColor="@color/text_secondary" />
 </LinearLayout>
