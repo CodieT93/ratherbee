@@ -1,6 +1,6 @@
-package com.codie.gpsemulator.search
+package com.codie.ratherbee.search
 
-import com.codie.gpsemulator.map.LatLngPoint
+import com.codie.ratherbee.map.LatLngPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -30,7 +30,7 @@ class PhotonGeocoder : GeocoderBackend {
         val conn = (URL("https://photon.komoot.io/api/?q=$encoded&limit=5").openConnection() as HttpURLConnection).apply {
             connectTimeout = 5000
             readTimeout = 5000
-            setRequestProperty("User-Agent", "LocationMock/1.0")
+            setRequestProperty("User-Agent", "Ratherbee/1.0")
         }
         if (conn.responseCode != 200) return@withContext emptyList()
 

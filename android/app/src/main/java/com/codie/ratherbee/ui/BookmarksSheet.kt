@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.ui
+package com.codie.ratherbee.ui
 
 import android.app.AlertDialog
 import android.content.Context
@@ -8,11 +8,11 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.codie.gpsemulator.R
-import com.codie.gpsemulator.data.BookmarkStore
-import com.codie.gpsemulator.data.SavedPlace
-import com.codie.gpsemulator.databinding.SheetBookmarksBinding
-import com.codie.gpsemulator.map.LatLngPoint
+import com.codie.ratherbee.R
+import com.codie.ratherbee.data.BookmarkStore
+import com.codie.ratherbee.data.SavedPlace
+import com.codie.ratherbee.databinding.SheetBookmarksBinding
+import com.codie.ratherbee.map.LatLngPoint
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "LocationMock"
+rootProject.name = "Ratherbee"
 include(":app")

@@ -1,6 +1,6 @@
-package com.codie.gpsemulator.search
+package com.codie.ratherbee.search
 
-import com.codie.gpsemulator.map.LatLngPoint
+import com.codie.ratherbee.map.LatLngPoint
 
 data class SearchResult(val label: String, val point: LatLngPoint)
 

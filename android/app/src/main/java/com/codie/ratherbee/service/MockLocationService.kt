@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.service
+package com.codie.ratherbee.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,8 +16,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
-import com.codie.gpsemulator.MainActivity
-import com.codie.gpsemulator.R
+import com.codie.ratherbee.MainActivity
+import com.codie.ratherbee.R
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -27,10 +27,10 @@ import kotlin.random.Random
 class MockLocationService : Service() {
 
     companion object {
-        const val ACTION_START = "com.codie.gpsemulator.ACTION_START"
-        const val ACTION_START_ROUTE = "com.codie.gpsemulator.ACTION_START_ROUTE"
-        const val ACTION_NUDGE = "com.codie.gpsemulator.ACTION_NUDGE"
-        const val ACTION_STOP = "com.codie.gpsemulator.ACTION_STOP"
+        const val ACTION_START = "com.codie.ratherbee.ACTION_START"
+        const val ACTION_START_ROUTE = "com.codie.ratherbee.ACTION_START_ROUTE"
+        const val ACTION_NUDGE = "com.codie.ratherbee.ACTION_NUDGE"
+        const val ACTION_STOP = "com.codie.ratherbee.ACTION_STOP"
 
         const val EXTRA_LAT = "lat"
         const val EXTRA_LNG = "lng"

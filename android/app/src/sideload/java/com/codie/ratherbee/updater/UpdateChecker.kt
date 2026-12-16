@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.updater
+package com.codie.ratherbee.updater
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -8,7 +8,7 @@ import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import com.codie.gpsemulator.BuildConfig
+import com.codie.ratherbee.BuildConfig
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection

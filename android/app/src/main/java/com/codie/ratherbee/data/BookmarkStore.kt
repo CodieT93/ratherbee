@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.data
+package com.codie.ratherbee.data
 
 import android.content.Context
 import org.json.JSONArray

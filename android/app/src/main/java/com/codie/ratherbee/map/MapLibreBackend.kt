@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.map
+package com.codie.ratherbee.map
 
 import android.graphics.Color
 import android.os.Bundle

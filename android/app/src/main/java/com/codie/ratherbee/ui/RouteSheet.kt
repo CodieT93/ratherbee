@@ -1,11 +1,11 @@
-package com.codie.gpsemulator.ui
+package com.codie.ratherbee.ui
 
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
-import com.codie.gpsemulator.R
-import com.codie.gpsemulator.databinding.SheetRouteBinding
-import com.codie.gpsemulator.map.LatLngPoint
+import com.codie.ratherbee.R
+import com.codie.ratherbee.databinding.SheetRouteBinding
+import com.codie.ratherbee.map.LatLngPoint
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.util.Locale
 

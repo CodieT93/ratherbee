@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.updater
+package com.codie.ratherbee.updater
 
 import android.app.Activity
 

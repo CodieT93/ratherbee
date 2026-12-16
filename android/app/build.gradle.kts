@@ -16,11 +16,11 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.codie.gpsemulator"
+    namespace = "com.codie.ratherbee"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.codie.gpsemulator"
+        applicationId = "com.codie.ratherbee"
         minSdk = 26
         targetSdk = 35
         versionCode = appVersionCode

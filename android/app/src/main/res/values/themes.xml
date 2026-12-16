@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.LocationMock" parent="Theme.Material3.Dark.NoActionBar">
+    <style name="Theme.Ratherbee" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/emerald_primary</item>
         <item name="colorOnPrimary">@color/bg_canvas</item>
         <item name="android:windowBackground">@color/bg_canvas</item>

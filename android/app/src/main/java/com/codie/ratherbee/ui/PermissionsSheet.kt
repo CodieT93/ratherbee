@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.ui
+package com.codie.ratherbee.ui
 
 import android.Manifest
 import android.app.AppOpsManager
@@ -13,8 +13,8 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.codie.gpsemulator.R
-import com.codie.gpsemulator.databinding.SheetPermissionsBinding
+import com.codie.ratherbee.R
+import com.codie.ratherbee.databinding.SheetPermissionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 

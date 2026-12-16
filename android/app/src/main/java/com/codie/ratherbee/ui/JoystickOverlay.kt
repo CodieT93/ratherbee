@@ -1,4 +1,4 @@
-package com.codie.gpsemulator.ui
+package com.codie.ratherbee.ui
 
 import android.content.Context
 import android.content.Intent
@@ -14,7 +14,7 @@ import android.widget.Button
 import android.widget.GridLayout
 import android.widget.Space
 import android.widget.Toast
-import com.codie.gpsemulator.service.MockLocationService
+import com.codie.ratherbee.service.MockLocationService
 
 class JoystickOverlay(private val context: Context) {
 
