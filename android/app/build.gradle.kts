@@ -29,7 +29,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.codie.ratherbee"
+        applicationId = "com.fortbubble.ratherbee"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
