@@ -17,6 +17,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.codie.ratherbee.BuildConfig
 import com.codie.ratherbee.R
+import com.codie.ratherbee.data.AppLog
 import com.codie.ratherbee.databinding.SheetPermissionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
@@ -75,6 +76,7 @@ class PermissionsSheet(private val context: Context) {
         }
 
         binding.btnSetupDone.setOnClickListener { dialog.dismiss() }
+        binding.btnShareLog.setOnClickListener { shareDiagnosticLog() }
         binding.footerFortbubble.setOnClickListener {
             runCatching {
                 context.startActivity(
@@ -98,6 +100,19 @@ class PermissionsSheet(private val context: Context) {
             context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
         return locGranted && isMockLocationEnabled()
+    }
+
+    private fun shareDiagnosticLog() {
+        val status = "dev_or_mock=${isMockLocationEnabled()}, progress=${binding.progressLabel.text}"
+        val report = AppLog.buildReport(context, status)
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Ratherbee v${BuildConfig.VERSION_NAME} Diagnostic Report")
+            putExtra(Intent.EXTRA_TEXT, report)
+        }
+        runCatching {
+            context.startActivity(Intent.createChooser(shareIntent, "Share diagnostic log"))
+        }
     }
 
     private fun openNotificationSettings() {

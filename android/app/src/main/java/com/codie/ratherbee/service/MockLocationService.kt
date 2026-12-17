@@ -18,6 +18,7 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import com.codie.ratherbee.MainActivity
 import com.codie.ratherbee.R
+import com.codie.ratherbee.data.AppLog
 import com.codie.ratherbee.map.LatLngPoint
 import kotlin.random.Random
 
@@ -170,10 +171,12 @@ class MockLocationService : Service() {
     private fun startMocking(): Boolean {
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
         if (!ensureTestProvider(LocationManager.GPS_PROVIDER)) {
+            AppLog.log("SVC", "ensureTestProvider failed (mock app not enabled)")
             stopMocking(error = "Select Ratherbee as Mock Location App in Developer Options")
             stopSelf()
             return false
         }
+        AppLog.log("SVC", "Mocking started at %.5f, %.5f (route=%s)".format(currentLat, currentLng, routeStepper != null))
         running = true
         isRunning = true
         activePoint = LatLngPoint(currentLat, currentLng)
@@ -244,9 +247,11 @@ class MockLocationService : Service() {
             }
             lm.setTestProviderLocation(LocationManager.GPS_PROVIDER, loc)
         } catch (_: SecurityException) {
+            AppLog.log("SVC", "SecurityException pushing mock location (revoked)")
             stopMocking(error = "Mock location permission was revoked")
             stopSelf()
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            AppLog.log("SVC", "setTestProviderLocation error: ${t.message}")
         }
     }
 
