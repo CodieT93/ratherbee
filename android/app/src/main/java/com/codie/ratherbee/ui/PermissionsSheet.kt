@@ -75,6 +75,13 @@ class PermissionsSheet(private val context: Context) {
         }
 
         binding.btnSetupDone.setOnClickListener { dialog.dismiss() }
+        binding.footerFortbubble.setOnClickListener {
+            runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("https://fortbubble.com.au/"))
+                )
+            }
+        }
         binding.footerVersion.text = "v${BuildConfig.VERSION_NAME}"
         binding.footerPrivacy.paintFlags = binding.footerPrivacy.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         binding.footerPrivacy.setOnClickListener {

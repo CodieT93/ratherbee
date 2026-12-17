@@ -175,36 +175,6 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPermissions"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/bg_surface_2"
-                    android:contentDescription="Setup and Permissions"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:maxLines="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="6dp"
-                    android:singleLine="true"
-                    android:text="Setup"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="11sp"
-                    app:cornerRadius="16dp"
-                    app:icon="@drawable/ic_gear"
-                    app:iconGravity="top"
-                    app:iconPadding="4dp"
-                    app:iconSize="20dp"
-                    app:iconTint="@color/accent"
-                    app:strokeColor="@color/outline"
-                    app:strokeWidth="1dp" />
-
-                <Space
-                    android:layout_width="6dp"
-                    android:layout_height="1dp" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBookmarks"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
@@ -283,6 +253,36 @@
                     android:textSize="11sp"
                     app:cornerRadius="16dp"
                     app:icon="@drawable/ic_pad"
+                    app:iconGravity="top"
+                    app:iconPadding="4dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
+
+                <Space
+                    android:layout_width="6dp"
+                    android:layout_height="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPermissions"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/bg_surface_2"
+                    android:contentDescription="Setup and Permissions"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="6dp"
+                    android:singleLine="true"
+                    android:text="Setup"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_gear"
                     app:iconGravity="top"
                     app:iconPadding="4dp"
                     app:iconSize="20dp"
