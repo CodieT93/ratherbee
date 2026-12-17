@@ -33,6 +33,14 @@ class BookmarkStore(context: Context) {
         save(current)
     }
 
+    fun restore(place: SavedPlace, index: Int = 0) {
+        val current = list().toMutableList()
+        if (current.none { it.id == place.id }) {
+            current.add(index.coerceIn(0, current.size), place)
+            save(current)
+        }
+    }
+
     fun delete(id: String) {
         save(list().filterNot { it.id == id })
     }

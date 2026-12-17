@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Ratherbee" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/emerald_primary</item>
-        <item name="colorOnPrimary">@color/bg_canvas</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/outline_strong</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="colorError">@color/danger</item>
         <item name="android:windowBackground">@color/bg_canvas</item>
-        <item name="android:statusBarColor">@color/bg_surface</item>
-        <item name="android:navigationBarColor">@color/bg_surface</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Ratherbee.BottomSheet</item>
+    </style>
+
+    <style name="ThemeOverlay.Ratherbee.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Ratherbee.BottomSheet</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+    </style>
+
+    <style name="Widget.Ratherbee.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/bg_surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Ratherbee.Sheet</item>
+        <item name="behavior_draggable">true</item>
+    </style>
+
+    <style name="ShapeAppearance.Ratherbee.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
     </style>
 </resources>

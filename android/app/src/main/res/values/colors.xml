@@ -1,12 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#171717</color>
-    <color name="bg_canvas">#111111</color>
+
+    <!-- Surfaces -->
+    <color name="bg_canvas">#0E0E0F</color>
     <color name="bg_surface">#171717</color>
+    <color name="bg_surface_2">#1F1F1F</color>
     <color name="bg_surface_elevated">#262626</color>
-    <color name="emerald_primary">#FACC15</color>
-    <color name="emerald_light">#FDE047</color>
-    <color name="red_stop">#EF4444</color>
+    <color name="outline">#2A2A2A</color>
+    <color name="outline_strong">#3A3A3A</color>
+
+    <!-- Brand accent (keep old names as aliases) -->
+    <color name="accent">#FACC15</color>
+    <color name="accent_pressed">#FDE047</color>
+    <color name="accent_tint">#221F10</color>
+    <color name="accent_tint_selected">#2E2A12</color>
+    <color name="on_accent">#111111</color>
+    <color name="emerald_primary">@color/accent</color>
+    <color name="emerald_light">@color/accent_pressed</color>
+
+    <!-- State -->
+    <color name="success">#4ADE80</color>
+    <color name="success_tint">#14301F</color>
+    <color name="danger">#F87171</color>
+    <color name="red_stop">@color/danger</color>
+
+    <!-- Text -->
     <color name="text_primary">#F4F4F4</color>
     <color name="text_secondary">#A1A1AA</color>
+    <color name="text_tertiary">#D4D4D4</color>
 </resources>

@@ -5,18 +5,21 @@ import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import android.view.LayoutInflater
+import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.codie.ratherbee.BuildConfig
 import com.codie.ratherbee.R
 import com.codie.ratherbee.databinding.SheetPermissionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 
 class PermissionsSheet(private val context: Context) {
 
@@ -70,13 +73,14 @@ class PermissionsSheet(private val context: Context) {
                 openNotificationSettings()
             }
         }
-        binding.btnPrivacy.setOnClickListener {
+
+        binding.btnSetupDone.setOnClickListener { dialog.dismiss() }
+        binding.footerVersion.text = "v${BuildConfig.VERSION_NAME}"
+        binding.footerPrivacy.paintFlags = binding.footerPrivacy.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        binding.footerPrivacy.setOnClickListener {
             runCatching {
                 context.startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://codiet93.github.io/ratherbee-privacy/")
-                    )
+                    Intent(Intent.ACTION_VIEW, Uri.parse("https://codiet93.github.io/ratherbee-privacy/"))
                 )
             }
         }
@@ -122,20 +126,98 @@ class PermissionsSheet(private val context: Context) {
             context, Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
 
-        markStep(binding.stepDevOpts, "1. Enable Developer Options", devEnabled)
-        markStep(binding.stepMockApp, "2. Select Ratherbee as Mock App", mockEnabled)
-        markStep(binding.stepLocation, "3. Allow Location Permission", locGranted)
-        markStep(binding.stepBattery, "4. Battery Optimization (Unrestricted)", batteryIgnoring)
-        markStep(binding.stepNotifications, "5. Allow Notifications", notifGranted)
+        val statuses = listOf(devEnabled, mockEnabled, locGranted, batteryIgnoring, notifGranted)
+        val doneCount = statuses.count { it }
+        binding.progressLabel.text = "$doneCount of 5 done"
+        binding.progressBar.setProgressCompat(doneCount, true)
+
+        val nextRequiredIdx = listOf(devEnabled, mockEnabled, locGranted).indexOfFirst { !it }
+
+        bindStep(
+            card = binding.stepDevOpts,
+            badge = binding.badgeDevOpts,
+            chip = binding.chipDevOpts,
+            number = 1,
+            done = devEnabled,
+            isNext = nextRequiredIdx == 0,
+            required = true
+        )
+        bindStep(
+            card = binding.stepMockApp,
+            badge = binding.badgeMockApp,
+            chip = binding.chipMockApp,
+            number = 2,
+            done = mockEnabled,
+            isNext = nextRequiredIdx == 1,
+            required = true
+        )
+        bindStep(
+            card = binding.stepLocation,
+            badge = binding.badgeLocation,
+            chip = binding.chipLocation,
+            number = 3,
+            done = locGranted,
+            isNext = nextRequiredIdx == 2,
+            required = true
+        )
+        bindStep(
+            card = binding.stepBattery,
+            badge = binding.badgeBattery,
+            chip = binding.chipBattery,
+            number = 4,
+            done = batteryIgnoring,
+            isNext = false,
+            required = false
+        )
+        bindStep(
+            card = binding.stepNotifications,
+            badge = binding.badgeNotifications,
+            chip = binding.chipNotifications,
+            number = 5,
+            done = notifGranted,
+            isNext = false,
+            required = false
+        )
     }
 
-    private fun markStep(btn: MaterialButton, label: String, done: Boolean) {
-        btn.text = if (done) "✓ $label" else label
-        val color = ContextCompat.getColor(
-            context,
-            if (done) R.color.emerald_light else R.color.text_primary
-        )
-        btn.setTextColor(color)
+    private fun bindStep(
+        card: MaterialCardView,
+        badge: TextView,
+        chip: TextView,
+        number: Int,
+        done: Boolean,
+        isNext: Boolean,
+        required: Boolean
+    ) {
+        when {
+            done -> {
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_surface_2))
+                card.strokeColor = ContextCompat.getColor(context, R.color.outline)
+                badge.setBackgroundResource(R.drawable.bg_step_circle_done)
+                badge.text = "✓"
+                badge.setTextColor(ContextCompat.getColor(context, R.color.success))
+                chip.text = "Done"
+                chip.setTextColor(ContextCompat.getColor(context, R.color.success))
+            }
+            isNext -> {
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.accent_tint))
+                card.strokeColor = ContextCompat.getColor(context, R.color.accent)
+                badge.setBackgroundResource(R.drawable.bg_step_circle_next)
+                badge.text = number.toString()
+                badge.setTextColor(ContextCompat.getColor(context, R.color.on_accent))
+                chip.text = "Fix"
+                chip.setTextColor(ContextCompat.getColor(context, R.color.accent))
+            }
+            else -> {
+                card.setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_surface_2))
+                card.strokeColor = ContextCompat.getColor(context, R.color.outline)
+                badge.setBackgroundResource(R.drawable.bg_step_circle_todo)
+                badge.text = number.toString()
+                badge.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                chip.text = if (required) "Fix" else "Optional"
+                chip.setTextColor(ContextCompat.getColor(context, if (required) R.color.accent else R.color.text_secondary))
+            }
+        }
     }
 
     private fun isMockLocationEnabled(): Boolean {

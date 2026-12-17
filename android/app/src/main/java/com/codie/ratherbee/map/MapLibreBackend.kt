@@ -21,7 +21,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 
 /**
- * Free, zero-API-key monochrome (black & white) map backend powered by MapLibre + Carto Dark Matter.
+ * Free, zero-API-key monochrome map backend powered by MapLibre + Carto Dark Matter.
  */
 class MapLibreBackend : MapBackend {
     private var mapView: MapView? = null
@@ -29,6 +29,8 @@ class MapLibreBackend : MapBackend {
     private var style: Style? = null
     private var pendingPin: LatLngPoint? = null
     private var pendingRoute: List<LatLngPoint> = emptyList()
+    private var pendingAttributionBottomPx: Int = 0
+    private var cameraListener: (() -> Unit)? = null
 
     companion object {
         private const val SRC_ROUTE_LINE = "ratherbee-route-line-src"
@@ -36,6 +38,7 @@ class MapLibreBackend : MapBackend {
         private const val SRC_ROUTE_PTS = "ratherbee-route-pts-src"
         private const val LYR_ROUTE_PTS = "ratherbee-route-pts-lyr"
         private const val SRC_ACTIVE_PIN = "ratherbee-active-pin-src"
+        private const val LYR_ACTIVE_HALO = "ratherbee-active-halo-lyr"
         private const val LYR_ACTIVE_PIN = "ratherbee-active-pin-lyr"
         private const val STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
     }
@@ -47,6 +50,10 @@ class MapLibreBackend : MapBackend {
         onReady: () -> Unit
     ) {
         MapLibre.getInstance(container.context)
+        val density = container.resources.displayMetrics.density
+        if (pendingAttributionBottomPx == 0) {
+            pendingAttributionBottomPx = (196 * density).toInt()
+        }
         val view = MapView(container.context).apply {
             onCreate(savedInstanceState)
         }
@@ -60,6 +67,9 @@ class MapLibreBackend : MapBackend {
         mapView = view
         view.getMapAsync { libreMap ->
             map = libreMap
+            libreMap.addOnCameraMoveListener { cameraListener?.invoke() }
+            libreMap.addOnCameraIdleListener { cameraListener?.invoke() }
+            applyAttributionMargin(libreMap, density)
             libreMap.setStyle(STYLE_URL) { loadedStyle ->
                 style = loadedStyle
                 initOverlayLayers(loadedStyle)
@@ -67,11 +77,31 @@ class MapLibreBackend : MapBackend {
                     .target(LatLng(initialCenter.lat, initialCenter.lng))
                     .zoom(13.0)
                     .build()
+                applyAttributionMargin(libreMap, density)
                 applyPin(pendingPin)
                 applyRoute(pendingRoute)
                 onReady()
             }
         }
+    }
+
+    private fun applyAttributionMargin(libreMap: MapLibreMap, density: Float) {
+        val left = (14 * density).toInt()
+        libreMap.uiSettings.apply {
+            setAttributionMargins(left, 0, 0, pendingAttributionBottomPx)
+            setLogoMargins(left, 0, 0, pendingAttributionBottomPx)
+        }
+    }
+
+    override fun setAttributionBottomMargin(bottomPx: Int) {
+        pendingAttributionBottomPx = bottomPx
+        val libreMap = map ?: return
+        val density = mapView?.resources?.displayMetrics?.density ?: return
+        applyAttributionMargin(libreMap, density)
+    }
+
+    override fun setOnCameraIdleOrMoveListener(listener: () -> Unit) {
+        cameraListener = listener
     }
 
     private fun initOverlayLayers(s: Style) {
@@ -96,6 +126,13 @@ class MapLibreBackend : MapBackend {
         )
 
         s.addSource(GeoJsonSource(SRC_ACTIVE_PIN))
+        s.addLayer(
+            CircleLayer(LYR_ACTIVE_HALO, SRC_ACTIVE_PIN).withProperties(
+                PropertyFactory.circleRadius(20f),
+                PropertyFactory.circleColor(Color.parseColor("#FACC15")),
+                PropertyFactory.circleOpacity(0.24f)
+            )
+        )
         s.addLayer(
             CircleLayer(LYR_ACTIVE_PIN, SRC_ACTIVE_PIN).withProperties(
                 PropertyFactory.circleRadius(9f),

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootCoordinator"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
-    android:fitsSystemWindows="true">
+    android:background="@color/bg_canvas">
 
     <FrameLayout
         android:id="@+id/mapContainer"
@@ -21,6 +21,7 @@
 
     <!-- Top search + live status pill -->
     <LinearLayout
+        android:id="@+id/topStack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -31,18 +32,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="@color/bg_surface"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="8dp"
-            app:strokeColor="@color/bg_surface_elevated"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="6dp"
+            app:strokeColor="@color/outline"
             app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
-                android:paddingEnd="8dp">
+                android:paddingEnd="6dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/text_secondary" />
 
                 <EditText
                     android:id="@+id/searchInput"
@@ -52,6 +61,7 @@
                     android:background="@null"
                     android:hint="@string/search_hint"
                     android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
                     android:inputType="text"
                     android:maxLines="1"
                     android:singleLine="true"
@@ -59,54 +69,96 @@
                     android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSearch"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:minWidth="52dp"
-                    android:paddingHorizontal="10dp"
-                    android:singleLine="true"
-                    android:text="Go"
-                    android:textColor="@color/emerald_primary"
-                    android:textStyle="bold" />
+                <ImageButton
+                    android:id="@+id/btnClearSearch"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Clear search"
+                    android:padding="14dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close"
+                    android:visibility="gone"
+                    app:tint="@color/text_secondary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/statusCard"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:clickable="true"
+            android:focusable="true"
             app:cardBackgroundColor="#E6171717"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="4dp"
-            app:strokeColor="@color/bg_surface_elevated"
+            app:strokeColor="@color/outline"
             app:strokeWidth="1dp">
 
-            <TextView
-                android:id="@+id/statusText"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:text="Ready — pan map and tap Start Mock"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
+                android:paddingVertical="7dp">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_dot_circle"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/statusLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:letterSpacing="0.06"
+                    android:maxLines="1"
+                    android:text="READY"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/statusCoords"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:maxLines="1"
+                    android:text="-31.95050, 115.86050"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:id="@+id/statusCopyIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="Copy coordinates"
+                    android:src="@drawable/ic_copy"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <!-- Bottom control dock -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bottomDock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_margin="14dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
         app:cardBackgroundColor="@color/bg_surface"
-        app:cardCornerRadius="24dp"
+        app:cardCornerRadius="28dp"
         app:cardElevation="12dp"
-        app:strokeColor="@color/bg_surface_elevated"
+        app:strokeColor="@color/outline"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -115,7 +167,7 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <!-- Clean 4-icon utility row (zero text wrapping) -->
+            <!-- Labeled 4-tool row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -126,126 +178,138 @@
                     android:id="@+id/btnPermissions"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
+                    android:backgroundTint="@color/bg_surface_2"
                     android:contentDescription="Setup and Permissions"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:padding="0dp"
-                    app:cornerRadius="14dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="6dp"
+                    android:singleLine="true"
+                    android:text="Setup"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_gear"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="22dp"
-                    app:iconTint="@color/emerald_primary"
-                    app:strokeColor="@color/bg_surface_elevated" />
+                    app:iconGravity="top"
+                    app:iconPadding="4dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
 
                 <Space
-                    android:layout_width="8dp"
+                    android:layout_width="6dp"
                     android:layout_height="1dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBookmarks"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
+                    android:backgroundTint="@color/bg_surface_2"
                     android:contentDescription="Saved Locations"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:padding="0dp"
-                    app:cornerRadius="14dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="6dp"
+                    android:singleLine="true"
+                    android:text="Saved"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_bookmark"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="22dp"
-                    app:iconTint="@color/emerald_primary"
-                    app:strokeColor="@color/bg_surface_elevated" />
+                    app:iconGravity="top"
+                    app:iconPadding="4dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
 
                 <Space
-                    android:layout_width="8dp"
+                    android:layout_width="6dp"
                     android:layout_height="1dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRoute"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
+                    android:backgroundTint="@color/bg_surface_2"
                     android:contentDescription="Route and GPX"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:padding="0dp"
-                    app:cornerRadius="14dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="6dp"
+                    android:singleLine="true"
+                    android:text="Route"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_route"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="22dp"
-                    app:iconTint="@color/emerald_primary"
-                    app:strokeColor="@color/bg_surface_elevated" />
+                    app:iconGravity="top"
+                    app:iconPadding="4dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
 
                 <Space
-                    android:layout_width="8dp"
+                    android:layout_width="6dp"
                     android:layout_height="1dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnJoystick"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
+                    android:backgroundTint="@color/bg_surface_2"
                     android:contentDescription="Joystick Pad"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:padding="0dp"
-                    app:cornerRadius="14dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
+                    android:paddingVertical="6dp"
+                    android:singleLine="true"
+                    android:text="Joystick"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11sp"
+                    app:cornerRadius="16dp"
                     app:icon="@drawable/ic_pad"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp"
-                    app:iconSize="22dp"
-                    app:iconTint="@color/emerald_primary"
-                    app:strokeColor="@color/bg_surface_elevated" />
+                    app:iconGravity="top"
+                    app:iconPadding="4dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/outline"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
 
-            <!-- Primary Start / Stop CTA row -->
-            <LinearLayout
+            <!-- Single stateful primary CTA -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMockToggle"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="54dp"
                 android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnStop"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:text="Stop"
-                    android:textColor="@color/red_stop"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/red_stop" />
-
-                <Space
-                    android:layout_width="10dp"
-                    android:layout_height="1dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnStart"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1.6"
-                    android:backgroundTint="@color/emerald_primary"
-                    android:maxLines="1"
-                    android:text="Start Mock"
-                    android:textColor="@color/bg_canvas"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="14dp" />
-            </LinearLayout>
+                android:backgroundTint="@color/accent"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="Start Mock"
+                android:textColor="@color/on_accent"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="27dp"
+                app:icon="@drawable/ic_play"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/on_accent" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

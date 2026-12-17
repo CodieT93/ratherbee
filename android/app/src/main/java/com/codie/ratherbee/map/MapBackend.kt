@@ -11,6 +11,8 @@ interface MapBackend {
     fun currentCenter(): LatLngPoint?
     fun setActivePin(point: LatLngPoint?)
     fun setRouteOverlay(points: List<LatLngPoint>)
+    fun setAttributionBottomMargin(bottomPx: Int)
+    fun setOnCameraIdleOrMoveListener(listener: () -> Unit)
     fun onStart()
     fun onResume()
     fun onPause()
