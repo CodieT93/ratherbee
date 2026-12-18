@@ -1,0 +1,34 @@
+=== Lint playRelease ===
+1x Warning | ? | UseCompoundDrawables
+1x Warning | Correctness | CustomSplashScreen
+3x Warning | Correctness | GradleDependency
+66x Warning | Internationalization | HardcodedText
+20x Warning | Internationalization | SetTextI18n
+2x Warning | Performance | NotifyDataSetChanged
+1x Warning | Performance | ObsoleteSdkInt
+7x Warning | Performance | Overdraw
+4x Warning | Performance | UnusedResources
+1x Warning | Performance | VectorPath
+1x Warning | Security | DataExtractionRules
+5x Warning | Usability:Icons | IconLauncherShape
+2x Warning | Usability:Icons | MonochromeLauncherIcon
+=== Lint sideloadRelease ===
+1x Warning | ? | ObsoleteSdkInt
+1x Warning | ? | UseCompoundDrawables
+1x Warning | Correctness | CustomSplashScreen
+3x Warning | Correctness | GradleDependency
+66x Warning | Internationalization | HardcodedText
+20x Warning | Internationalization | SetTextI18n
+2x Warning | Performance | NotifyDataSetChanged
+1x Warning | Performance | ObsoleteSdkInt
+7x Warning | Performance | Overdraw
+4x Warning | Performance | UnusedResources
+1x Warning | Performance | VectorPath
+1x Warning | Security | DataExtractionRules
+5x Warning | Usability:Icons | IconLauncherShape
+=== libmaplibre.so ELF hardening (arm64-v8a) ===
+  Type:                              DYN (Shared object file)
+  GNU_RELRO      0x0000000000a88f80 0x0000000000a8cf80 0x0000000000a8cf80
+  GNU_STACK      0x0000000000000000 0x0000000000000000 0x0000000000000000
+ 0x000000000000000e (SONAME)             Library soname: [libmaplibre.so]
+ 0x000000000000001e (FLAGS)              BIND_NOW

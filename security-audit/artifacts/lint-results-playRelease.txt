@@ -1,0 +1,494 @@
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/SplashActivity.kt:11: Warning: The application should not provide its own launch screen [CustomSplashScreen]
+class SplashActivity : AppCompatActivity() {
+      ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "CustomSplashScreen":
+   Starting in Android 12 (API 31+), the application's Launch Screen is
+   provided by the system and the application should not create its own,
+   otherwise the user will see two splashscreens. Please check the
+   SplashScreen class to check how the Splash Screen can be controlled and
+   customized.
+
+   https://developer.android.com/guide/topics/ui/splash-screen
+
+/home/codie/code/personal/ratherbee/android/app/build.gradle.kts:93: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.20.0 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.15.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/build.gradle.kts:94: Warning: A newer version of androidx.appcompat:appcompat than 1.7.0 is available: 1.8.0 [GradleDependency]
+    implementation("androidx.appcompat:appcompat:1.7.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/build.gradle.kts:95: Warning: A newer version of com.google.android.material:material than 1.12.0 is available: 1.14.0 [GradleDependency]
+    implementation("com.google.android.material:material:1.12.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/AndroidManifest.xml:34: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false"
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/BookmarksSheet.kt:78: Warning: It will always be more efficient to use more specific change events if you can. Rely on notifyDataSetChanged as a last resort. [NotifyDataSetChanged]
+        adapter.notifyDataSetChanged()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:140: Warning: It will always be more efficient to use more specific change events if you can. Rely on notifyDataSetChanged as a last resort. [NotifyDataSetChanged]
+        adapter.notifyDataSetChanged()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NotifyDataSetChanged":
+   The RecyclerView adapter's onNotifyDataSetChanged method does not specify
+   what about the data set has changed, forcing any observers to assume that
+   all existing items and structure may no longer be valid. `LayoutManager`s
+   will be forced to fully rebind and relayout all visible views.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:454: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+            <LinearLayout
+             ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompoundDrawables":
+   A LinearLayout which contains an ImageView and a TextView can be more
+   efficiently handled as a compound drawable (a single TextView, using the
+   drawableTop, drawableLeft, drawableRight and/or drawableBottom attributes
+   to draw one or more images adjacent to the text).
+
+   If the two widgets are offset from each other with margins, this can be
+   replaced with a drawablePadding attribute.
+
+   There's a lint quickfix to perform this conversion in the Eclipse plugin.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/drawable/ic_gear.xml:8: Warning: Very long vector path (904 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector. [VectorPath]
+        android:pathData="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" />
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "VectorPath":
+   Using long vector paths is bad for performance. There are several ways to
+   make the pathData shorter:
+   * Using less precision
+   * Removing some minor details
+   * Using the Android Studio vector conversion tool
+   * Rasterizing the image (converting to PNG)
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:7: Warning: Possible overdraw: Root element paints background @color/bg_canvas with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_canvas">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_splash.xml:5: Warning: Possible overdraw: Root element paints background @color/bg_canvas with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_canvas"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_bookmark.xml:7: Warning: Possible overdraw: Root element paints background @color/bg_surface_2 with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_surface_2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_waypoint.xml:7: Warning: Possible overdraw: Root element paints background @color/bg_surface_2 with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_surface_2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:6: Warning: Possible overdraw: Root element paints background @color/bg_surface with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_surface">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:6: Warning: Possible overdraw: Root element paints background @color/bg_surface with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_surface">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:6: Warning: Possible overdraw: Root element paints background @color/bg_surface with a theme that also paints a background (inferred theme is @style/Theme.Ratherbee) [Overdraw]
+    android:background="@color/bg_surface">
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/values/colors.xml:3: Warning: The resource R.color.ic_launcher_background appears to be unused [UnusedResources]
+    <color name="ic_launcher_background">#171717</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/values/colors.xml:15: Warning: The resource R.color.accent_pressed appears to be unused [UnusedResources]
+    <color name="accent_pressed">#FDE047</color>
+           ~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/values/colors.xml:20: Warning: The resource R.color.emerald_light appears to be unused [UnusedResources]
+    <color name="emerald_light">@color/accent_pressed</color>
+           ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/values/colors.xml:26: Warning: The resource R.color.red_stop appears to be unused [UnusedResources]
+    <color name="red_stop">@color/danger</color>
+           ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-hdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-mdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+/home/codie/code/personal/ratherbee/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml:2: Warning: The application adaptive roundIcon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   If android:roundIcon and android:icon are both in your manifest, you must
+   either remove the reference to android:roundIcon if it is not needed; or,
+   supply the monochrome icon in the drawable defined by the android:roundIcon
+   and android:icon attribute.
+
+   For example, if android:roundIcon and android:icon are both in the
+   manifest, a launcher might choose to use android:roundIcon over
+   android:icon to display the adaptive app icon. Therefore, your themed
+   application iconwill not show if your monochrome attribute is not also
+   specified in android:roundIcon.
+
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/JoystickOverlay.kt:120: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text = "JOYSTICK"
+                    ~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/MainActivity.kt:298: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.statusLabel.text = "MOCKING"
+                                        ~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/MainActivity.kt:304: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.statusLabel.text = "READY"
+                                        ~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/MainActivity.kt:317: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                b.text = "Start Mock"
+                          ~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/MainActivity.kt:325: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                b.text = "Move Mock Here"
+                          ~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/MainActivity.kt:334: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                b.text = "Stop Mock"
+                          ~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:87: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.footerVersion.text = "v${BuildConfig.VERSION_NAME}"
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:153: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.progressLabel.text = "$doneCount of 5 done"
+                                     ~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:153: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.progressLabel.text = "$doneCount of 5 done"
+                                                ~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:221: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                chip.text = "Done"
+                             ~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:228: Warning: Number formatting does not take into account locale settings. Consider using String.format instead. [SetTextI18n]
+                badge.text = number.toString()
+                             ~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:230: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                chip.text = "Fix"
+                             ~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/PermissionsSheet.kt:237: Warning: Number formatting does not take into account locale settings. Consider using String.format instead. [SetTextI18n]
+                badge.text = number.toString()
+                             ~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:153: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.routeSummary.text = "0 waypoints — pan map and tap + Waypoint"
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:157: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.routeSummary.text = "1 waypoint — add 1 more to play"
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:177: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.routeSummary.text = "${waypoints.size} waypoints · $distText · ~$mins min $mode"
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:177: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.routeSummary.text = "${waypoints.size} waypoints · $distText · ~$mins min $mode"
+                                                      ~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:177: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.routeSummary.text = "${waypoints.size} waypoints · $distText · ~$mins min $mode"
+                                                                                     ~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:203: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            holder.itemBinding.waypointNumber.text = (position + 1).toString()
+                                                      ~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/java/com/codie/ratherbee/ui/RouteSheet.kt:203: Warning: Number formatting does not take into account locale settings. Consider using String.format instead. [SetTextI18n]
+            holder.itemBinding.waypointNumber.text = (position + 1).toString()
+                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:77: Warning: Hardcoded string "Clear search", should use @string resource [HardcodedText]
+                    android:contentDescription="Clear search"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:122: Warning: Hardcoded string "READY", should use @string resource [HardcodedText]
+                    android:text="READY"
+                    ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:134: Warning: Hardcoded string "-31.95050, 115.86050", should use @string resource [HardcodedText]
+                    android:text="-31.95050, 115.86050"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:143: Warning: Hardcoded string "Copy coordinates", should use @string resource [HardcodedText]
+                    android:contentDescription="Copy coordinates"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:184: Warning: Hardcoded string "Saved Locations", should use @string resource [HardcodedText]
+                    android:contentDescription="Saved Locations"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:191: Warning: Hardcoded string "Saved", should use @string resource [HardcodedText]
+                    android:text="Saved"
+                    ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:214: Warning: Hardcoded string "Route and GPX", should use @string resource [HardcodedText]
+                    android:contentDescription="Route and GPX"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:221: Warning: Hardcoded string "Route", should use @string resource [HardcodedText]
+                    android:text="Route"
+                    ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:244: Warning: Hardcoded string "Joystick Pad", should use @string resource [HardcodedText]
+                    android:contentDescription="Joystick Pad"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:251: Warning: Hardcoded string "Joystick", should use @string resource [HardcodedText]
+                    android:text="Joystick"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:274: Warning: Hardcoded string "Setup and Permissions", should use @string resource [HardcodedText]
+                    android:contentDescription="Setup and Permissions"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:281: Warning: Hardcoded string "Setup", should use @string resource [HardcodedText]
+                    android:text="Setup"
+                    ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_main.xml:303: Warning: Hardcoded string "Start Mock", should use @string resource [HardcodedText]
+                android:text="Start Mock"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/activity_splash.xml:37: Warning: Hardcoded string "Checking for updates...", should use @string resource [HardcodedText]
+        android:text="Checking for updates..."
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_bookmark.xml:64: Warning: Hardcoded string "Delete saved location", should use @string resource [HardcodedText]
+        android:contentDescription="Delete saved location"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_waypoint.xml:20: Warning: Hardcoded string "1", should use @string resource [HardcodedText]
+        android:text="1"
+        ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_waypoint.xml:33: Warning: Hardcoded string "-31.95050, 115.86050", should use @string resource [HardcodedText]
+        android:text="-31.95050, 115.86050"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/item_waypoint.xml:42: Warning: Hardcoded string "Remove waypoint", should use @string resource [HardcodedText]
+        android:contentDescription="Remove waypoint"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:34: Warning: Hardcoded string "Saved Locations", should use @string resource [HardcodedText]
+                android:text="Saved Locations"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:46: Warning: Hardcoded string "Save current", should use @string resource [HardcodedText]
+                android:text="Save current"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:79: Warning: Hardcoded string "No saved spots yet", should use @string resource [HardcodedText]
+                android:text="No saved spots yet"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:89: Warning: Hardcoded string "Pan the map so the crosshair is on a place you use often, then tap Save current. Saved spots stay on this phone.", should use @string resource [HardcodedText]
+                android:text="Pan the map so the crosshair is on a place you use often, then tap Save current. Saved spots stay on this phone."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:98: Warning: Hardcoded string "OR START FROM", should use @string resource [HardcodedText]
+                android:text="OR START FROM"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:117: Warning: Hardcoded string "Search a place", should use @string resource [HardcodedText]
+                    android:text="Search a place"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_bookmarks.xml:134: Warning: Hardcoded string "Paste lat,lng", should use @string resource [HardcodedText]
+                    android:text="Paste lat,lng"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:43: Warning: Hardcoded string "0 of 5 done", should use @string resource [HardcodedText]
+                android:text="0 of 5 done"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:65: Warning: Hardcoded string "Tap a step to open the right Android setting. Status refreshes when you come back.", should use @string resource [HardcodedText]
+            android:text="Tap a step to open the right Android setting. Status refreshes when you come back."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:96: Warning: Hardcoded string "1", should use @string resource [HardcodedText]
+                    android:text="1"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:112: Warning: Hardcoded string "Developer Options", should use @string resource [HardcodedText]
+                        android:text="Developer Options"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:120: Warning: Hardcoded string "Unlocked on this phone", should use @string resource [HardcodedText]
+                        android:text="Unlocked on this phone"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:131: Warning: Hardcoded string "Fix", should use @string resource [HardcodedText]
+                    android:text="Fix"
+                    ~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:166: Warning: Hardcoded string "2", should use @string resource [HardcodedText]
+                    android:text="2"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:182: Warning: Hardcoded string "Mock location app", should use @string resource [HardcodedText]
+                        android:text="Mock location app"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:190: Warning: Hardcoded string "Select Ratherbee in Developer options", should use @string resource [HardcodedText]
+                        android:text="Select Ratherbee in Developer options"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:201: Warning: Hardcoded string "Fix", should use @string resource [HardcodedText]
+                    android:text="Fix"
+                    ~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:236: Warning: Hardcoded string "3", should use @string resource [HardcodedText]
+                    android:text="3"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:252: Warning: Hardcoded string "Location permission", should use @string resource [HardcodedText]
+                        android:text="Location permission"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:260: Warning: Hardcoded string "Needed to run the mock provider", should use @string resource [HardcodedText]
+                        android:text="Needed to run the mock provider"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:271: Warning: Hardcoded string "Fix", should use @string resource [HardcodedText]
+                    android:text="Fix"
+                    ~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:306: Warning: Hardcoded string "4", should use @string resource [HardcodedText]
+                    android:text="4"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:322: Warning: Hardcoded string "Battery optimisation", should use @string resource [HardcodedText]
+                        android:text="Battery optimisation"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:330: Warning: Hardcoded string "Set to Unrestricted so mocking isn't killed", should use @string resource [HardcodedText]
+                        android:text="Set to Unrestricted so mocking isn't killed"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:341: Warning: Hardcoded string "Optional", should use @string resource [HardcodedText]
+                    android:text="Optional"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:376: Warning: Hardcoded string "5", should use @string resource [HardcodedText]
+                    android:text="5"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:392: Warning: Hardcoded string "Allow notifications", should use @string resource [HardcodedText]
+                        android:text="Allow notifications"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:400: Warning: Hardcoded string "Shows the ongoing mock notification", should use @string resource [HardcodedText]
+                        android:text="Shows the ongoing mock notification"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:411: Warning: Hardcoded string "Optional", should use @string resource [HardcodedText]
+                    android:text="Optional"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:426: Warning: Hardcoded string "Done", should use @string resource [HardcodedText]
+            android:text="Done"
+            ~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:440: Warning: Hardcoded string "Share diagnostic log", should use @string resource [HardcodedText]
+            android:text="Share diagnostic log"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:484: Warning: Hardcoded string "BUILT BY FORTBUBBLE", should use @string resource [HardcodedText]
+                android:text="BUILT BY FORTBUBBLE"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:508: Warning: Hardcoded string "·", should use @string resource [HardcodedText]
+                    android:text="·"
+                    ~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_permissions.xml:516: Warning: Hardcoded string "Privacy policy", should use @string resource [HardcodedText]
+                    android:text="Privacy policy"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:34: Warning: Hardcoded string "Route & Patrol", should use @string resource [HardcodedText]
+                android:text="Route &amp; Patrol"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:46: Warning: Hardcoded string "+ Waypoint", should use @string resource [HardcodedText]
+                android:text="+ Waypoint"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:57: Warning: Hardcoded string "0 waypoints — pan map and tap + Waypoint", should use @string resource [HardcodedText]
+            android:text="0 waypoints — pan map and tap + Waypoint"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:67: Warning: Hardcoded string "SPEED", should use @string resource [HardcodedText]
+            android:text="SPEED"
+            ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:89: Warning: Hardcoded string "Walk", should use @string resource [HardcodedText]
+                android:text="Walk"
+                ~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:102: Warning: Hardcoded string "Bike", should use @string resource [HardcodedText]
+                android:text="Bike"
+                ~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:115: Warning: Hardcoded string "Drive", should use @string resource [HardcodedText]
+                android:text="Drive"
+                ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:127: Warning: Hardcoded string "Loop route", should use @string resource [HardcodedText]
+            android:text="Loop route"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:137: Warning: Hardcoded string "GPS drift", should use @string resource [HardcodedText]
+            android:text="GPS drift"
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:148: Warning: Hardcoded string "WAYPOINTS (DRAG TO REORDER)", should use @string resource [HardcodedText]
+            android:text="WAYPOINTS (DRAG TO REORDER)"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:175: Warning: Hardcoded string "Import GPX", should use @string resource [HardcodedText]
+                android:text="Import GPX"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:192: Warning: Hardcoded string "Export GPX", should use @string resource [HardcodedText]
+                android:text="Export GPX"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:213: Warning: Hardcoded string "Clear", should use @string resource [HardcodedText]
+                android:text="Clear"
+                ~~~~~~~~~~~~~~~~~~~~
+/home/codie/code/personal/ratherbee/android/app/src/main/res/layout/sheet_route.xml:228: Warning: Hardcoded string "Play Route", should use @string resource [HardcodedText]
+                android:text="Play Route"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+0 errors, 114 warnings

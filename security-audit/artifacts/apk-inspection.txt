@@ -1,0 +1,44 @@
+=== Tool Versions ===
+0.9
+3.0.3
+1.5.4
+=== Play Release apksigner verify ===
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Codie Tomlinson, OU=Dev, O=Codie, L=Perth, ST=WA, C=AU
+Signer #1 certificate SHA-256 digest: be5156cffa0cc9dfb86eae861906d005e3b09d4d8d17779a04a81239c734313f
+Signer #1 certificate SHA-1 digest: 49ed82dc32a6fdd7b9e8b01e02f828deface3d0a
+Signer #1 certificate MD5 digest: 5b4b442d67229806558c68a367e2544e
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: dfc43ed0f8b37ec865ddfd4abc814af582890b1e850917bfee37eb87c70383d0
+Signer #1 public key SHA-1 digest: 5c3e3daff074e559608b7904db847c53f8f3f113
+Signer #1 public key MD5 digest: 9600fda07107437be3594f9aa5e7e070
+=== Sideload Release apksigner verify ===
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Codie Tomlinson, OU=Dev, O=Codie, L=Perth, ST=WA, C=AU
+Signer #1 certificate SHA-256 digest: be5156cffa0cc9dfb86eae861906d005e3b09d4d8d17779a04a81239c734313f
+Signer #1 certificate SHA-1 digest: 49ed82dc32a6fdd7b9e8b01e02f828deface3d0a
+Signer #1 certificate MD5 digest: 5b4b442d67229806558c68a367e2544e
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: dfc43ed0f8b37ec865ddfd4abc814af582890b1e850917bfee37eb87c70383d0
+Signer #1 public key SHA-1 digest: 5c3e3daff074e559608b7904db847c53f8f3f113
+Signer #1 public key MD5 digest: 9600fda07107437be3594f9aa5e7e070
+apktool_play_exit=0
+apktool_sideload_exit=0
+jadx_play_exit=1
+jadx_sideload_exit=1
