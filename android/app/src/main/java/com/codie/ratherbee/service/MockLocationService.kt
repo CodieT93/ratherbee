@@ -137,12 +137,13 @@ class MockLocationService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                val speed = intent.getFloatExtra(EXTRA_SPEED_MPS, 1.4f)
+                val rawSpeed = intent.getFloatExtra(EXTRA_SPEED_MPS, 1.4f)
+                val speed = if (rawSpeed.isFinite() && rawSpeed > 0f) rawSpeed else 1.4f
                 val loop = intent.getBooleanExtra(EXTRA_LOOP, true)
                 driftEnabled = intent.getBooleanExtra(EXTRA_DRIFT, true)
                 routeStepper = RouteStepper(points, speed, loop)
-                currentLat = points[0].lat
-                currentLng = points[0].lng
+                currentLat = points[0].lat.coerceIn(-90.0, 90.0)
+                currentLng = wrapLng(points[0].lng)
                 currentSpeed = speed
                 tickCount = 0
                 startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
@@ -152,8 +153,15 @@ class MockLocationService : Service() {
             ACTION_START -> {
                 routeStepper = null
                 currentSpeed = 0f
-                currentLat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
-                currentLng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
+                val rawLat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
+                val rawLng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
+                if (!rawLat.isFinite() || !rawLng.isFinite()) {
+                    broadcastState(running = false, error = "Invalid coordinates")
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                currentLat = rawLat.coerceIn(-90.0, 90.0)
+                currentLng = wrapLng(rawLng)
                 driftEnabled = intent.getBooleanExtra(EXTRA_DRIFT, true)
                 tickCount = 0
                 startForeground(NOTIF_ID, buildNotification(currentLat, currentLng))
@@ -176,7 +184,7 @@ class MockLocationService : Service() {
             stopSelf()
             return false
         }
-        AppLog.log("SVC", "Mocking started at %.5f, %.5f (route=%s)".format(currentLat, currentLng, routeStepper != null))
+        AppLog.log("SVC", "Mocking started (route=%s)".format(routeStepper != null))
         running = true
         isRunning = true
         activePoint = LatLngPoint(currentLat, currentLng)
@@ -226,6 +234,9 @@ class MockLocationService : Service() {
             true
         } catch (_: SecurityException) {
             false
+        } catch (e: IllegalArgumentException) {
+            AppLog.log("SVC", "ensureTestProvider IllegalArgumentException: ${e.message}")
+            false
         }
     }
 
@@ -264,10 +275,9 @@ class MockLocationService : Service() {
     }
 
     private fun wrapLng(lng: Double): Double {
-        var wrapped = lng
-        while (wrapped > 180.0) wrapped -= 360.0
-        while (wrapped < -180.0) wrapped += 360.0
-        return wrapped
+        if (!lng.isFinite()) return 0.0
+        val mod = ((lng + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+        return if (mod == -180.0 && lng > 0) 180.0 else mod
     }
 
     private fun broadcastState(running: Boolean, error: String? = null) {

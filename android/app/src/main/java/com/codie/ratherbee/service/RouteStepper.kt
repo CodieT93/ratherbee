@@ -14,13 +14,14 @@ class RouteStepper(
     private val speedMps: Float,
     private val loop: Boolean
 ) {
+    private val validSpeed: Float = if (speedMps.isFinite() && speedMps > 0f) speedMps else 0f
     var current: LatLngPoint = points.firstOrNull() ?: LatLngPoint(0.0, 0.0)
         private set
     var bearing: Float = 0f
         private set
-    var speed: Float = if (points.size >= 2) speedMps else 0f
+    var speed: Float = if (points.size >= 2 && validSpeed > 0f) validSpeed else 0f
         private set
-    var finished: Boolean = points.size < 2
+    var finished: Boolean = points.size < 2 || validSpeed <= 0f
         private set
 
     private var targetIdx: Int = if (points.size >= 2) 1 else 0
@@ -35,7 +36,7 @@ class RouteStepper(
         val dist = haversineMeters(current.lat, current.lng, target.lat, target.lng)
         bearing = bearingDegrees(current.lat, current.lng, target.lat, target.lng)
 
-        if (dist <= speedMps || dist == 0.0) {
+        if (dist <= validSpeed || dist == 0.0) {
             current = target
             if (targetIdx == points.lastIndex) {
                 if (loop) {
@@ -49,13 +50,13 @@ class RouteStepper(
                 targetIdx++
             }
         } else {
-            val frac = speedMps / dist
+            val frac = validSpeed / dist
             current = LatLngPoint(
                 lat = current.lat + (target.lat - current.lat) * frac,
                 lng = current.lng + (target.lng - current.lng) * frac
             )
         }
-        speed = speedMps
+        speed = validSpeed
         return current
     }
 
@@ -64,10 +65,10 @@ class RouteStepper(
             val r = 6371000.0
             val dLat = Math.toRadians(lat2 - lat1)
             val dLon = Math.toRadians(lon2 - lon1)
-            val a = sin(dLat / 2) * sin(dLat / 2) +
+            val a = (sin(dLat / 2) * sin(dLat / 2) +
                 cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-                sin(dLon / 2) * sin(dLon / 2)
-            return 2 * r * atan2(sqrt(a), sqrt(1 - a))
+                sin(dLon / 2) * sin(dLon / 2)).coerceIn(0.0, 1.0)
+            return 2 * r * atan2(sqrt(a), sqrt((1.0 - a).coerceIn(0.0, 1.0)))
         }
 
         fun bearingDegrees(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {

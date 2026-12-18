@@ -11,25 +11,34 @@ class BookmarkStore(context: Context) {
 
     fun list(): List<SavedPlace> {
         val raw = prefs.getString("items", "[]") ?: "[]"
-        val arr = JSONArray(raw)
-        return buildList {
-            for (i in 0 until arr.length()) {
-                val obj = arr.getJSONObject(i)
-                add(
-                    SavedPlace(
-                        id = obj.getString("id"),
-                        name = obj.getString("name"),
-                        lat = obj.getDouble("lat"),
-                        lng = obj.getDouble("lng")
-                    )
-                )
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    runCatching {
+                        val obj = arr.getJSONObject(i)
+                        val lat = obj.getDouble("lat")
+                        val lng = obj.getDouble("lng")
+                        if (lat.isFinite() && lng.isFinite()) {
+                            add(
+                                SavedPlace(
+                                    id = obj.getString("id"),
+                                    name = obj.getString("name"),
+                                    lat = lat,
+                                    lng = lng
+                                )
+                            )
+                        }
+                    }
+                }
             }
-        }
+        }.getOrDefault(emptyList())
     }
 
     fun add(name: String, lat: Double, lng: Double) {
+        val safeName = name.replace('\n', ' ').trim().take(100)
         val current = list().toMutableList()
-        current.add(0, SavedPlace(System.currentTimeMillis().toString(), name, lat, lng))
+        current.add(0, SavedPlace(System.currentTimeMillis().toString(), safeName, lat, lng))
         save(current)
     }
 

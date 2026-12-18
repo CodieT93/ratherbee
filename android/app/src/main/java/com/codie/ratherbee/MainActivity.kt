@@ -87,10 +87,30 @@ class MainActivity : AppCompatActivity() {
 
     private val importGpxLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
-        runCatching {
-            contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-        }.getOrNull()?.let { xml ->
-            routeSheet.loadGpxXml(xml)
+        scope.launch {
+            val xml = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val maxBytes = 5 * 1024 * 1024
+                        val baos = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read < 0) break
+                            total += read
+                            if (total > maxBytes) error("GPX file exceeds 5 MB limit")
+                            baos.write(buf, 0, read)
+                        }
+                        baos.toString(Charsets.UTF_8.name())
+                    }
+                }.getOrNull()
+            }
+            if (xml != null) {
+                routeSheet.loadGpxXml(xml)
+            } else {
+                Toast.makeText(this@MainActivity, "Failed to read GPX file (max 5 MB)", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -381,12 +401,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pasteCoordsIntoSearch() {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val text = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+        val text = runCatching {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = cm.primaryClip
+            if (clip != null && clip.itemCount > 0) {
+                clip.getItemAt(0).coerceToText(this)?.toString()?.trim().orEmpty()
+            } else {
+                ""
+            }
+        }.getOrDefault("")
+
         if (text.isNotEmpty()) {
             binding.searchInput.setText(text)
             binding.searchInput.setSelection(text.length)
-            runSearch()
+            if (PhotonGeocoder.parseCoordinates(text) != null) {
+                runSearch()
+            } else {
+                focusSearchInput()
+            }
         } else {
             focusSearchInput()
         }

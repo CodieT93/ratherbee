@@ -252,7 +252,12 @@ class JoystickOverlay(
             putExtra(MockLocationService.EXTRA_DLAT, dLat)
             putExtra(MockLocationService.EXTRA_DLNG, dLng)
         }
-        ContextCompat.startForegroundService(appCtx, intent)
+        runCatching {
+            ContextCompat.startForegroundService(appCtx, intent)
+        }.onFailure {
+            Toast.makeText(appCtx, "Unable to start mock service — check permissions", Toast.LENGTH_SHORT).show()
+            hide()
+        }
     }
 
     private inner class AnalogStickView(ctx: Context) : View(ctx) {

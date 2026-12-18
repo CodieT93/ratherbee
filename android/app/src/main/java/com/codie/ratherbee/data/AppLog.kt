@@ -57,6 +57,7 @@ object AppLog {
         }
     }
 
+    @Synchronized
     fun buildReport(context: Context, statusSummary: String = ""): String {
         val header = buildString {
             appendLine("=== Ratherbee Diagnostic Report ===")
@@ -73,6 +74,7 @@ object AppLog {
         return header + "\n" + body.ifBlank { "(no log entries yet)" }
     }
 
+    @Synchronized
     fun clear() {
         runCatching { logFile?.writeText("") }
     }
