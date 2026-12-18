@@ -15,3 +15,9 @@
     scripts/play-upload.py --draft                         # upload as a draft release
 
 Use `--draft` if the API says only draft releases can be created while the app has never been published. A version code can only be uploaded once, so use `--bump` for each new upload.
+
+## Current setup (2026-12-18)
+
+- Google Cloud project `ratherbee-play-97361`, Play Android Developer API enabled.
+- Service account `play-upload@ratherbee-play-97361.iam.gserviceaccount.com`, key at `~/.config/ratherbee/play-service-account.json` (mode 600, not in git).
+- Key works (Google accepts it). The Play API returns 403 until this email is invited in Play Console, Users and permissions, with "Release to testing tracks" on Ratherbee.
