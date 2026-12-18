@@ -30,7 +30,9 @@ class PhotonGeocoder : GeocoderBackend {
             setRequestProperty("User-Agent", "Ratherbee/1.0")
         }
         try {
-            if (conn.responseCode != 200) return@withContext emptyList()
+            if (conn.responseCode != 200) {
+                throw java.io.IOException("Geocoder HTTP ${conn.responseCode}")
+            }
 
             val body = readTextBounded(conn.inputStream, MAX_RESPONSE_BYTES)
             val features = JSONObject(body).optJSONArray("features") ?: return@withContext emptyList()

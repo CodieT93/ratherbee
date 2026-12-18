@@ -118,7 +118,11 @@ class MainActivity : AppCompatActivity() {
         if (uri == null) return@registerForActivityResult
         runCatching {
             contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(pendingGpxExport) }
+                ?: error("Unable to open output stream")
+        }.onSuccess {
             Snackbar.make(binding.rootCoordinator, "GPX exported", Snackbar.LENGTH_SHORT).show()
+        }.onFailure {
+            Snackbar.make(binding.rootCoordinator, "Failed to export GPX", Snackbar.LENGTH_SHORT).show()
         }
     }
 
@@ -156,7 +160,7 @@ class MainActivity : AppCompatActivity() {
                 mapBackend.setRouteOverlay(pts)
             },
             onStartRoute = { points, speedMps, loop, drift ->
-                if (!ensureMockReady()) return@RouteSheet
+                if (!ensureMockReady()) return@RouteSheet false
                 val intent = Intent(this, MockLocationService::class.java).apply {
                     action = MockLocationService.ACTION_START_ROUTE
                     putExtra(MockLocationService.EXTRA_LATS, points.map { it.lat }.toDoubleArray())
@@ -169,6 +173,7 @@ class MainActivity : AppCompatActivity() {
                 mapBackend.setRouteOverlay(points)
                 dropAndRememberPin(points.firstOrNull())
                 renderMockState()
+                true
             },
             onRequestImportGpx = { importGpxLauncher.launch(arrayOf("*/*")) },
             onRequestExportGpx = { xml ->
@@ -181,16 +186,31 @@ class MainActivity : AppCompatActivity() {
         mapBackend.setOnCameraIdleOrMoveListener {
             renderMockState()
         }
+        mapBackend.setOnMapLoadFailedListener {
+            runOnUiThread { binding.mapErrorBanner.visibility = View.VISIBLE }
+        }
+        binding.btnRetryMap.setOnClickListener {
+            binding.mapErrorBanner.visibility = View.GONE
+            mapBackend.retryLoad()
+        }
         mapBackend.attach(
             container = binding.mapContainer,
             savedInstanceState = savedInstanceState,
             initialCenter = startPoint
         ) {
+            binding.mapErrorBanner.visibility = View.GONE
             if (MockLocationService.isRunning && MockLocationService.activePoint != null) {
                 mapBackend.setActivePin(MockLocationService.activePoint)
             } else if (prefs.getBoolean("has_last", false)) {
                 mapBackend.setActivePin(startPoint)
             }
+            renderMockState()
+        }
+
+        binding.btnQuickStop.setOnClickListener {
+            stopService(Intent(this, MockLocationService::class.java))
+            mapBackend.setActivePin(null)
+            mapBackend.setRouteOverlay(emptyList())
             renderMockState()
         }
 
@@ -327,6 +347,8 @@ class MainActivity : AppCompatActivity() {
             binding.statusDot.visibility = View.GONE
             stopPulse()
         }
+        binding.statusCard.contentDescription = "${binding.statusLabel.text} ${binding.statusCoords.text}, tap to copy coordinates"
+        binding.btnQuickStop.visibility = if (running && movedAway) View.VISIBLE else View.GONE
 
         // Stateful primary CTA
         val b = binding.btnMockToggle
@@ -435,18 +457,40 @@ class MainActivity : AppCompatActivity() {
         val query = binding.searchInput.text?.toString().orEmpty()
         if (query.isBlank()) return
         scope.launch {
-            val result = runCatching { geocoder.search(query) }
+            binding.searchProgress.visibility = View.VISIBLE
+            val result = try {
+                runCatching { geocoder.search(query) }
+            } finally {
+                binding.searchProgress.visibility = View.GONE
+            }
             if (result.isFailure) {
                 Toast.makeText(this@MainActivity, "Search failed — check connection", Toast.LENGTH_SHORT).show()
                 return@launch
             }
-            val first = result.getOrNull()?.firstOrNull()
-            if (first != null) {
-                mapBackend.moveTo(first.point)
-                dropAndRememberPin(first.point)
-                renderMockState()
-            } else {
-                Toast.makeText(this@MainActivity, "No results found", Toast.LENGTH_SHORT).show()
+            val matches = result.getOrNull().orEmpty()
+            when {
+                matches.isEmpty() -> {
+                    Toast.makeText(this@MainActivity, "No results found", Toast.LENGTH_SHORT).show()
+                }
+                matches.size == 1 -> {
+                    val first = matches[0]
+                    mapBackend.moveTo(first.point)
+                    dropAndRememberPin(first.point)
+                    renderMockState()
+                }
+                else -> {
+                    val labels = matches.map { it.label }.toTypedArray()
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle("Select location")
+                        .setItems(labels) { _, which ->
+                            val picked = matches[which]
+                            mapBackend.moveTo(picked.point)
+                            dropAndRememberPin(picked.point)
+                            renderMockState()
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
             }
         }
     }

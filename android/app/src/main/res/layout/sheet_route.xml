@@ -39,14 +39,14 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddWaypoint"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:backgroundTint="@color/accent"
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="+ Waypoint"
                 android:textColor="@color/on_accent"
                 android:textStyle="bold"
-                app:cornerRadius="22dp" />
+                app:cornerRadius="24dp" />
         </LinearLayout>
 
         <TextView
@@ -81,7 +81,7 @@
                 android:id="@+id/speedWalk"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/segmented_bg"
                 android:maxLines="1"
@@ -94,7 +94,7 @@
                 android:id="@+id/speedBike"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/segmented_bg"
                 android:maxLines="1"
@@ -107,7 +107,7 @@
                 android:id="@+id/speedDrive"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/segmented_bg"
                 android:maxLines="1"

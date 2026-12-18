@@ -8,7 +8,7 @@
     <color name="bg_surface_2">#1F1F1F</color>
     <color name="bg_surface_elevated">#262626</color>
     <color name="outline">#2A2A2A</color>
-    <color name="outline_strong">#3A3A3A</color>
+    <color name="outline_strong">#5A5A60</color>
 
     <!-- Brand accent (keep old names as aliases) -->
     <color name="accent">#FACC15</color>

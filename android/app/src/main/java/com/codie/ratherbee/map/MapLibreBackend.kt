@@ -31,6 +31,9 @@ class MapLibreBackend : MapBackend {
     private var pendingRoute: List<LatLngPoint> = emptyList()
     private var pendingAttributionBottomPx: Int = 0
     private var cameraListener: (() -> Unit)? = null
+    private var mapLoadFailedListener: (() -> Unit)? = null
+    private var pendingInitialCenter: LatLngPoint? = null
+    private var pendingOnReady: (() -> Unit)? = null
 
     companion object {
         private const val SRC_ROUTE_LINE = "ratherbee-route-line-src"
@@ -43,6 +46,17 @@ class MapLibreBackend : MapBackend {
         private const val STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
     }
 
+    override fun setOnMapLoadFailedListener(listener: () -> Unit) {
+        mapLoadFailedListener = listener
+    }
+
+    override fun retryLoad() {
+        val libreMap = map ?: return
+        val center = pendingInitialCenter ?: return
+        val ready = pendingOnReady ?: return
+        loadStyle(libreMap, center, ready)
+    }
+
     override fun attach(
         container: ViewGroup,
         savedInstanceState: Bundle?,
@@ -50,12 +64,17 @@ class MapLibreBackend : MapBackend {
         onReady: () -> Unit
     ) {
         MapLibre.getInstance(container.context)
+        pendingInitialCenter = initialCenter
+        pendingOnReady = onReady
         val density = container.resources.displayMetrics.density
         if (pendingAttributionBottomPx == 0) {
             pendingAttributionBottomPx = (196 * density).toInt()
         }
         val view = MapView(container.context).apply {
             onCreate(savedInstanceState)
+        }
+        view.addOnDidFailLoadingMapListener {
+            mapLoadFailedListener?.invoke()
         }
         container.addView(
             view,
@@ -70,18 +89,23 @@ class MapLibreBackend : MapBackend {
             libreMap.addOnCameraMoveListener { cameraListener?.invoke() }
             libreMap.addOnCameraIdleListener { cameraListener?.invoke() }
             applyAttributionMargin(libreMap, density)
-            libreMap.setStyle(STYLE_URL) { loadedStyle ->
-                style = loadedStyle
-                initOverlayLayers(loadedStyle)
-                libreMap.cameraPosition = CameraPosition.Builder()
-                    .target(LatLng(initialCenter.lat, initialCenter.lng))
-                    .zoom(13.0)
-                    .build()
-                applyAttributionMargin(libreMap, density)
-                applyPin(pendingPin)
-                applyRoute(pendingRoute)
-                onReady()
-            }
+            loadStyle(libreMap, initialCenter, onReady)
+        }
+    }
+
+    private fun loadStyle(libreMap: MapLibreMap, initialCenter: LatLngPoint, onReady: () -> Unit) {
+        val density = mapView?.resources?.displayMetrics?.density ?: 2f
+        libreMap.setStyle(STYLE_URL) { loadedStyle ->
+            style = loadedStyle
+            initOverlayLayers(loadedStyle)
+            libreMap.cameraPosition = CameraPosition.Builder()
+                .target(LatLng(initialCenter.lat, initialCenter.lng))
+                .zoom(13.0)
+                .build()
+            applyAttributionMargin(libreMap, density)
+            applyPin(pendingPin)
+            applyRoute(pendingRoute)
+            onReady()
         }
     }
 

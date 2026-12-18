@@ -125,11 +125,11 @@ class JoystickOverlay(
         }
 
         val closeBtn = ImageButton(appCtx).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
             setBackgroundColor(Color.TRANSPARENT)
             setImageResource(R.drawable.ic_close)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(dp(14), dp(14), dp(14), dp(14))
             setColorFilter(Color.parseColor("#A1A1AA"))
             contentDescription = "Close joystick"
             setOnClickListener { hide() }
@@ -197,7 +197,7 @@ class JoystickOverlay(
 
         speedOptions.forEachIndexed { idx, (label, speed) ->
             val btn = TextView(appCtx).apply {
-                layoutParams = LinearLayout.LayoutParams(0, dp(32), 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
                     if (idx > 0) marginStart = dp(4)
                 }
                 text = label
@@ -231,16 +231,23 @@ class JoystickOverlay(
         onVisibilityChanged(false)
     }
 
+    private var warnedNotMocking = false
+
     private fun nudgeVector(normX: Float, normY: Float) {
         val prefs = appCtx.getSharedPreferences("ratherbee_prefs", Context.MODE_PRIVATE)
         if (!MockLocationService.isRunning && !prefs.getBoolean("has_last", false)) {
-            Toast.makeText(appCtx, "Tap Start Mock on the map first", Toast.LENGTH_SHORT).show()
+            if (!warnedNotMocking) {
+                warnedNotMocking = true
+                Toast.makeText(appCtx, "Tap Start Mock on the map first", Toast.LENGTH_SHORT).show()
+            }
             return
         }
         // Tick interval is 250ms => 0.25s of travel at selectedSpeedMps
         val meters = selectedSpeedMps * 0.25
         val degPerMeter = 1.0 / 111111.0
-        val lat = MockLocationService.activePoint?.lat ?: 0.0
+        val lat = MockLocationService.activePoint?.lat
+            ?: prefs.getString("last_lat", null)?.toDoubleOrNull()
+            ?: 0.0
         val cosLat = cos(Math.toRadians(lat)).coerceAtLeast(0.2)
 
         // Screen Y down is South (-dLat); screen X right is East (+dLng)
@@ -283,6 +290,30 @@ class JoystickOverlay(
             color = Color.parseColor("#A1A1AA")
             textSize = dp(10).toFloat()
             textAlign = Paint.Align.CENTER
+        }
+
+        init {
+            contentDescription = "Mock location joystick"
+            androidx.core.view.ViewCompat.addAccessibilityAction(this, "Move North") { _, _ ->
+                warnedNotMocking = false
+                nudgeVector(0f, -1f)
+                true
+            }
+            androidx.core.view.ViewCompat.addAccessibilityAction(this, "Move South") { _, _ ->
+                warnedNotMocking = false
+                nudgeVector(0f, 1f)
+                true
+            }
+            androidx.core.view.ViewCompat.addAccessibilityAction(this, "Move East") { _, _ ->
+                warnedNotMocking = false
+                nudgeVector(1f, 0f)
+                true
+            }
+            androidx.core.view.ViewCompat.addAccessibilityAction(this, "Move West") { _, _ ->
+                warnedNotMocking = false
+                nudgeVector(-1f, 0f)
+                true
+            }
         }
 
         private var knobX = 0f
@@ -330,6 +361,9 @@ class JoystickOverlay(
             val maxR = (width.coerceAtMost(height) / 2f) - dp(24)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        warnedNotMocking = false
+                    }
                     val dx = event.x - cx
                     val dy = event.y - cy
                     val dist = hypot(dx.toDouble(), dy.toDouble()).toFloat()

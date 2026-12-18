@@ -13,6 +13,8 @@ interface MapBackend {
     fun setRouteOverlay(points: List<LatLngPoint>)
     fun setAttributionBottomMargin(bottomPx: Int)
     fun setOnCameraIdleOrMoveListener(listener: () -> Unit)
+    fun setOnMapLoadFailedListener(listener: () -> Unit) {}
+    fun retryLoad() {}
     fun onStart()
     fun onResume()
     fun onPause()

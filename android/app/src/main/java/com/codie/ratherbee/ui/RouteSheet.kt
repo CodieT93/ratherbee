@@ -25,13 +25,14 @@ class RouteSheet(
     private val context: Context,
     private val currentCenterProvider: () -> LatLngPoint?,
     private val onWaypointsChanged: (List<LatLngPoint>) -> Unit,
-    private val onStartRoute: (points: List<LatLngPoint>, speedMps: Float, loop: Boolean, drift: Boolean) -> Unit,
+    private val onStartRoute: (points: List<LatLngPoint>, speedMps: Float, loop: Boolean, drift: Boolean) -> Boolean,
     private val onRequestImportGpx: () -> Unit,
     private val onRequestExportGpx: (gpxXml: String) -> Unit
 ) {
     private val dialog = BottomSheetDialog(context)
     private val binding = SheetRouteBinding.inflate(LayoutInflater.from(context))
-    private val waypoints = mutableListOf<LatLngPoint>()
+    private val draftPrefs = context.getSharedPreferences("ratherbee_route_draft", Context.MODE_PRIVATE)
+    private val waypoints = loadDraftWaypoints()
     private val adapter = WaypointAdapter()
 
     val isDriftEnabled: Boolean
@@ -95,14 +96,15 @@ class RouteSheet(
 
         binding.btnStartRoute.setOnClickListener {
             if (waypoints.size < 2) return@setOnClickListener
-            onStartRoute(waypoints.toList(), selectedSpeedMps(), binding.checkLoop.isChecked, binding.checkDrift.isChecked)
-            dialog.dismiss()
+            if (onStartRoute(waypoints.toList(), selectedSpeedMps(), binding.checkLoop.isChecked, binding.checkDrift.isChecked)) {
+                dialog.dismiss()
+            }
         }
 
         binding.btnImportGpx.setOnClickListener { onRequestImportGpx() }
         binding.btnExportGpx.setOnClickListener {
             if (waypoints.isEmpty()) {
-                Toast.makeText(context, "Add waypoints first", Toast.LENGTH_SHORT).show()
+                Snackbar.make(binding.root, "Add waypoints first", Snackbar.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             onRequestExportGpx(toGpx(waypoints))
@@ -117,13 +119,13 @@ class RouteSheet(
     fun loadGpxXml(xml: String) {
         val parsed = GpxParser.parse(xml)
         if (parsed.isEmpty()) {
-            Toast.makeText(context, "No waypoints found in GPX", Toast.LENGTH_SHORT).show()
+            Snackbar.make(binding.root, "No waypoints found in GPX", Snackbar.LENGTH_SHORT).show()
             return
         }
         waypoints.clear()
         waypoints.addAll(parsed)
         render()
-        Toast.makeText(context, "Loaded ${parsed.size} GPX waypoints", Toast.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, "Loaded ${parsed.size} GPX waypoints", Snackbar.LENGTH_SHORT).show()
     }
 
     private fun selectedSpeedMps(): Float = when (binding.speedGroup.checkedButtonId) {
@@ -137,6 +139,7 @@ class RouteSheet(
         val hasWaypoints = waypoints.isNotEmpty()
         binding.waypointsHeader.visibility = if (hasWaypoints) View.VISIBLE else View.GONE
         binding.waypointsRecycler.visibility = if (hasWaypoints) View.VISIBLE else View.GONE
+        saveDraftWaypoints()
         adapter.notifyDataSetChanged()
 
         val canPlay = waypoints.size >= 2
@@ -209,6 +212,51 @@ class RouteSheet(
                     render()
                 }
             }
+            androidx.core.view.ViewCompat.addAccessibilityAction(
+                holder.itemBinding.root,
+                "Move up"
+            ) { _, _ ->
+                val idx = holder.adapterPosition
+                if (idx > 0) {
+                    Collections.swap(waypoints, idx, idx - 1)
+                    render()
+                    true
+                } else {
+                    false
+                }
+            }
+            androidx.core.view.ViewCompat.addAccessibilityAction(
+                holder.itemBinding.root,
+                "Move down"
+            ) { _, _ ->
+                val idx = holder.adapterPosition
+                if (idx != RecyclerView.NO_POSITION && idx < waypoints.lastIndex) {
+                    Collections.swap(waypoints, idx, idx + 1)
+                    render()
+                    true
+                } else {
+                    false
+                }
+            }
         }
+    }
+
+    private fun loadDraftWaypoints(): MutableList<LatLngPoint> {
+        val raw = draftPrefs.getString("draft", null) ?: return mutableListOf()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            MutableList(arr.length()) { i ->
+                val obj = arr.getJSONObject(i)
+                LatLngPoint(obj.getDouble("lat"), obj.getDouble("lng"))
+            }
+        }.getOrDefault(mutableListOf())
+    }
+
+    private fun saveDraftWaypoints() {
+        val arr = org.json.JSONArray()
+        waypoints.forEach { p ->
+            arr.put(org.json.JSONObject().put("lat", p.lat).put("lng", p.lng))
+        }
+        draftPrefs.edit().putString("draft", arr.toString()).apply()
     }
 }

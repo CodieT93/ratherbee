@@ -52,14 +52,24 @@ class BookmarksSheet(
 
     private fun promptSaveCurrent() {
         val center = currentCenterProvider() ?: return
+        val density = context.resources.displayMetrics.density
+        val padH = (24 * density).toInt()
+        val padV = (8 * density).toInt()
         val input = EditText(context).apply {
             hint = "Location name (e.g. Office)"
+            contentDescription = "Location name"
+            maxLines = 1
+            isSingleLine = true
             setText(String.format(Locale.US, "%.4f, %.4f", center.lat, center.lng))
             selectAll()
         }
-        AlertDialog.Builder(context)
+        val container = android.widget.FrameLayout(context).apply {
+            setPadding(padH, padV, padH, 0)
+            addView(input)
+        }
+        val dlg = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
             .setTitle("Save Location")
-            .setView(input)
+            .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val label = input.text?.toString()?.trim().orEmpty()
                     .ifEmpty { String.format(Locale.US, "%.4f, %.4f", center.lat, center.lng) }
@@ -67,7 +77,10 @@ class BookmarksSheet(
                 render()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dlg.show()
+        input.requestFocus()
     }
 
     private fun render() {

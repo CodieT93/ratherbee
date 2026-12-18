@@ -39,14 +39,14 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSaveCurrent"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:backgroundTint="@color/accent"
                 android:maxLines="1"
                 android:singleLine="true"
                 android:text="Save current"
                 android:textColor="@color/on_accent"
                 android:textStyle="bold"
-                app:cornerRadius="22dp" />
+                app:cornerRadius="24dp" />
         </LinearLayout>
 
         <!-- Branded empty state -->
@@ -112,10 +112,16 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:maxLines="1"
+                    android:paddingHorizontal="12dp"
                     android:singleLine="true"
                     android:text="Search a place"
                     android:textColor="@color/text_primary"
+                    app:autoSizeMaxTextSize="14sp"
+                    app:autoSizeMinTextSize="11sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:cornerRadius="16dp"
                     app:strokeColor="@color/outline_strong" />
 
@@ -129,10 +135,16 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
+                    android:ellipsize="end"
                     android:maxLines="1"
+                    android:paddingHorizontal="12dp"
                     android:singleLine="true"
                     android:text="Paste lat,lng"
                     android:textColor="@color/text_primary"
+                    app:autoSizeMaxTextSize="14sp"
+                    app:autoSizeMinTextSize="11sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:cornerRadius="16dp"
                     app:strokeColor="@color/outline_strong" />
             </LinearLayout>

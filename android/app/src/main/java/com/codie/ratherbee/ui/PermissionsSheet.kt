@@ -32,7 +32,14 @@ class PermissionsSheet(private val context: Context) {
 
         binding.stepDevOpts.setOnClickListener {
             if (!openSettingsSafe(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) {
-                openSettingsSafe(Settings.ACTION_DEVICE_INFO_SETTINGS)
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                    .setTitle("Enable Developer Options")
+                    .setMessage("In Device Info, tap \"Build number\" 7 times to unlock Developer Options, then return to Ratherbee.")
+                    .setPositiveButton("Open Device Info") { _, _ ->
+                        openSettingsSafe(Settings.ACTION_DEVICE_INFO_SETTINGS)
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
             }
         }
         binding.stepMockApp.setOnClickListener {
@@ -64,11 +71,21 @@ class PermissionsSheet(private val context: Context) {
                     context, Manifest.permission.POST_NOTIFICATIONS
                 ) == PackageManager.PERMISSION_GRANTED
                 if (!granted) {
-                    ActivityCompat.requestPermissions(
-                        context,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        98
+                    val prefs = context.getSharedPreferences("ratherbee_prefs", Context.MODE_PRIVATE)
+                    val askedBefore = prefs.getBoolean("asked_post_notif", false)
+                    val shouldShow = ActivityCompat.shouldShowRequestPermissionRationale(
+                        context, Manifest.permission.POST_NOTIFICATIONS
                     )
+                    if (askedBefore && !shouldShow) {
+                        openNotificationSettings()
+                    } else {
+                        prefs.edit().putBoolean("asked_post_notif", true).apply()
+                        ActivityCompat.requestPermissions(
+                            context,
+                            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                            98
+                        )
+                    }
                 }
             } else {
                 openNotificationSettings()
