@@ -78,6 +78,58 @@ object UpdateChecker {
         }.apply { isDaemon = true }.start()
     }
 
+    fun checkManually(activity: Activity) {
+        Toast.makeText(activity, "Checking for updates...", Toast.LENGTH_SHORT).show()
+        Thread {
+            var conn: HttpURLConnection? = null
+            try {
+                @Suppress("DEPRECATION")
+                val localCode = activity.packageManager.getPackageInfo(activity.packageName, 0).versionCode
+                val feedUri = URI(BuildConfig.UPDATE_FEED_URL)
+                conn = (URL(BuildConfig.UPDATE_FEED_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 4000
+                    readTimeout = 4000
+                    useCaches = false
+                    instanceFollowRedirects = false
+                }
+                if (conn.responseCode != 200) {
+                    activity.runOnUiThread {
+                        Toast.makeText(activity, "Update check failed (HTTP ${conn.responseCode})", Toast.LENGTH_SHORT).show()
+                    }
+                    return@Thread
+                }
+                val json = JSONObject(readTextBounded(conn.inputStream, MAX_FEED_BYTES))
+                val remoteCode = json.optInt("versionCode", 0)
+                val remoteName = json.optString("versionName", "")
+                val apkUrl = json.optString("url", "")
+                val expectedSha256 = json.optString("sha256", "").trim().lowercase()
+                if (remoteCode <= localCode || !isAllowedHttpsUrl(apkUrl, feedUri.host)) {
+                    activity.runOnUiThread {
+                        Toast.makeText(activity, "You're on the latest version (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                    }
+                    return@Thread
+                }
+                activity.runOnUiThread {
+                    if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    AlertDialog.Builder(activity)
+                        .setTitle("Update available (v$remoteName)")
+                        .setMessage("Download and install now?")
+                        .setPositiveButton("Update") { _, _ ->
+                            downloadAndInstall(activity, apkUrl, expectedSha256, {}, {})
+                        }
+                        .setNegativeButton("Later", null)
+                        .show()
+                }
+            } catch (_: Throwable) {
+                activity.runOnUiThread {
+                    Toast.makeText(activity, "Update check failed — check connection", Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                conn?.disconnect()
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
     private fun downloadAndInstall(
         activity: Activity,
         apkUrl: String,

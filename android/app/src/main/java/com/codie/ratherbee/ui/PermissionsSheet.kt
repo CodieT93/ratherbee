@@ -93,6 +93,14 @@ class PermissionsSheet(private val context: Context) {
         }
 
         binding.btnSetupDone.setOnClickListener { dialog.dismiss() }
+        if (BuildConfig.ENABLE_SELF_UPDATE) {
+            binding.btnCheckUpdates.visibility = android.view.View.VISIBLE
+            binding.btnCheckUpdates.setOnClickListener {
+                if (context is android.app.Activity) {
+                    com.codie.ratherbee.updater.UpdateChecker.checkManually(context)
+                }
+            }
+        }
         binding.btnShareLog.setOnClickListener { shareDiagnosticLog() }
         binding.footerFortbubble.setOnClickListener {
             runCatching {

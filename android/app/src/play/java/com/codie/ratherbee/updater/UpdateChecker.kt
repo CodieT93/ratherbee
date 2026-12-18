@@ -12,4 +12,8 @@ object UpdateChecker {
         onStatus("Starting Ratherbee...")
         onProceed()
     }
+
+    fun checkManually(activity: Activity) {
+        // No-op on Play flavour.
+    }
 }
