@@ -1,0 +1,15 @@
+appId: com.fortbubble.ratherbee
+name: "Journey 3 - Floating Joystick Overlay"
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "btnJoystick"
+    timeout: 8000
+- tapOn:
+    id: "btnJoystick"
+- takeScreenshot: "03-joystick-toggled"
+- tapOn:
+    id: "btnJoystick"
+    optional: true
+- takeScreenshot: "03-joystick-dismissed"

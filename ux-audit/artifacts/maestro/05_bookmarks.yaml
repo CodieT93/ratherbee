@@ -1,0 +1,24 @@
+appId: com.fortbubble.ratherbee
+name: "Journey 5 - Saved Places (Bookmarks)"
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "btnBookmarks"
+    timeout: 8000
+- tapOn:
+    id: "btnBookmarks"
+- extendedWaitUntil:
+    visible:
+      id: "btnSaveCurrent"
+    timeout: 5000
+- takeScreenshot: "05-bookmarks-sheet"
+- tapOn:
+    id: "btnSaveCurrent"
+- inputText: "Perth CBD Test"
+- tapOn: "Save"
+- takeScreenshot: "05-bookmark-saved"
+- assertVisible: "Perth CBD Test"
+- tapOn:
+    id: "btnDeleteBookmark"
+- takeScreenshot: "05-bookmark-deleted"

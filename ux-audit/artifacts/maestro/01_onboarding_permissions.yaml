@@ -1,0 +1,27 @@
+appId: com.fortbubble.ratherbee
+name: "Journey 1 - First-Run Onboarding & Permissions Sheet"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "btnMockToggle"
+    timeout: 8000
+- takeScreenshot: "01-main-or-permissions"
+- assertVisible:
+    id: "btnSetupDone"
+    optional: true
+- assertVisible:
+    id: "stepDevOpts"
+    optional: true
+- assertVisible:
+    id: "stepMockApp"
+    optional: true
+- assertVisible:
+    id: "stepLocation"
+    optional: true
+- tapOn:
+    id: "btnSetupDone"
+    optional: true
+- assertVisible:
+    id: "btnMockToggle"

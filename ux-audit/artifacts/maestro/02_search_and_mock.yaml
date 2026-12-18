@@ -1,0 +1,22 @@
+appId: com.fortbubble.ratherbee
+name: "Journey 2 - Search Location & Start/Stop Mock"
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "searchInput"
+    timeout: 8000
+- tapOn:
+    id: "searchInput"
+- inputText: "-31.9505, 115.8605"
+- pressKey: Search
+- takeScreenshot: "02-search-coordinate"
+- tapOn:
+    id: "btnMockToggle"
+- takeScreenshot: "02-after-start-mock-tap"
+- assertVisible:
+    id: "statusBadge"
+- tapOn:
+    id: "btnMockToggle"
+    optional: true
+- takeScreenshot: "02-after-stop-mock"

@@ -1,0 +1,25 @@
+appId: com.fortbubble.ratherbee
+name: "Journey 4 - Route Builder & Playback"
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "btnRoute"
+    timeout: 8000
+- tapOn:
+    id: "btnRoute"
+- extendedWaitUntil:
+    visible:
+      id: "btnAddWaypoint"
+    timeout: 5000
+- takeScreenshot: "04-route-sheet-empty"
+- tapOn:
+    id: "btnAddWaypoint"
+- tapOn:
+    id: "speedBike"
+- tapOn:
+    id: "btnAddWaypoint"
+- takeScreenshot: "04-route-sheet-two-waypoints"
+- tapOn:
+    id: "btnClearRoute"
+- takeScreenshot: "04-route-cleared"

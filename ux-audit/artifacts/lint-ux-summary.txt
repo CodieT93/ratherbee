@@ -1,0 +1,11 @@
+1x Warning | ? | UseCompoundDrawables
+1x Warning | Correctness | CustomSplashScreen
+66x Warning | Internationalization | HardcodedText
+20x Warning | Internationalization | SetTextI18n
+2x Warning | Performance | NotifyDataSetChanged
+1x Warning | Performance | ObsoleteSdkInt
+7x Warning | Performance | Overdraw
+4x Warning | Performance | UnusedResources
+1x Warning | Performance | VectorPath
+5x Warning | Usability:Icons | IconLauncherShape
+2x Warning | Usability:Icons | MonochromeLauncherIcon
